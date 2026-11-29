@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #3b2a28;
+  --color-muted: #7d6b68;
+  --color-cream: #fbf7f4;
+  --color-blush: #f3e4de;
+  --color-rose: #b07468;
+  --color-rose-dark: #8c5a52;
+  --color-sage: #a3ad97;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .eyebrow {
+    @apply text-xs uppercase tracking-[0.2em] text-rose;
+  }
+  .h1 {
+    @apply font-serif text-4xl leading-tight sm:text-5xl;
+  }
+  .h2 {
+    @apply font-serif text-3xl sm:text-4xl;
+  }
+  .card {
+    @apply rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(59,42,40,0.04),0_8px_30px_rgba(59,42,40,0.06)] sm:p-10;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-rose-dark px-6 py-3 text-sm font-medium text-white transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-rose-dark px-6 py-3 text-sm font-medium text-rose-dark transition hover:bg-rose-dark hover:text-white;
+  }
+  .btn-ghost {
+    @apply rounded-full px-3 py-2 text-sm text-rose-dark hover:bg-blush disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center rounded-full bg-red-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-60;
+  }
+  .link {
+    @apply text-rose-dark underline underline-offset-2 hover:text-ink;
+  }
+  .input {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/30;
+  }
+  .field {
+    @apply flex flex-col gap-1.5 text-sm font-medium;
+  }
+  .field > .input {
+    @apply font-normal;
+  }
+  .alert-error {
+    @apply rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800;
+  }
+  .alert-ok {
+    @apply rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800;
+  }
+  .step-title {
+    @apply flex items-center gap-3 font-serif text-2xl;
+  }
+  .step-num {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-dark font-sans text-sm text-white;
+  }
+  .day-btn {
+    @apply flex flex-col items-center rounded-xl border border-stone-200 bg-white px-1 py-2 text-ink transition hover:border-rose disabled:cursor-wait;
+  }
+  .day-btn-active {
+    @apply border-rose-dark bg-rose-dark text-white hover:border-rose-dark;
+  }
+  .legend {
+    @apply inline-block h-3 w-3 rounded;
+  }
+  .slot {
+    @apply rounded-xl px-2 py-2.5 text-sm font-medium transition;
+  }
+  .slot-free {
+    @apply border border-rose-300 bg-white text-ink hover:bg-blush;
+  }
+  .slot-booked {
+    @apply cursor-not-allowed bg-stone-200 text-stone-400 line-through;
+  }
+  .slot-unavailable {
+    @apply cursor-not-allowed border border-dashed border-stone-300 bg-stone-100 text-stone-400;
+  }
+  .slot-selected {
+    @apply border-rose-dark bg-rose-dark text-white hover:bg-rose-dark;
+  }
+  .table-admin {
+    @apply w-full text-left text-sm;
+  }
+  .table-admin th {
+    @apply border-b border-stone-200 px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted;
+  }
+  .table-admin td {
+    @apply border-b border-stone-100 px-3 py-3 align-top;
+  }
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+}

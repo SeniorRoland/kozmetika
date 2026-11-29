@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cancelBookingAsAdmin } from "@/app/actions/admin";
+import ConfirmButton from "@/components/admin/ConfirmButton";
+import StatusBadge from "@/components/admin/StatusBadge";
+import { requireAdmin } from "@/lib/auth";
+import { findBookingById } from "@/lib/bookings";
+import { formatDateTime, formatDuration, formatPrice, formatShortDateTime } from "@/lib/format";
+
+export default async function AdminBookingDetail({ params }: PageProps<"/admin/foglalasok/[id]">) {
+  const { id } = await params;
+  await requireAdmin();
+  const b = await findBookingById(id);
+  if (!b) notFound();
+
+  const duration = Math.round((new Date(b.end_at).getTime() - new Date(b.start_at).getTime()) / 60000);
+  const active = b.status === "confirmed" || b.status === "pending";
+
+  const rows: [string, React.ReactNode][] = [
+    ["Állapot", <StatusBadge key="s" status={b.status} />],
+    ["Kezelés", b.treatment_name],
+    ["Időpont", <span key="t">{formatDateTime(b.start_at)}</span>],
+    ["Időtartam", formatDuration(duration)],
+    ["Ár", formatPrice(b.price_huf)],
+    ["Név", b.customer_name],
+    ["Email", <a key="e" className="link" href={`mailto:${b.email}`}>{b.email}</a>],
+    ["Telefon", <a key="p" className="link" href={`tel:${b.phone}`}>{b.phone}</a>],
+    ["Megjegyzés", b.note || "–"],
+    ["Foglalás ideje", formatShortDateTime(b.created_at)],
+    ["Megerősítve", b.confirmed_at ? formatShortDateTime(b.confirmed_at) : "–"],
+    [
+      "Lemondva",
+      b.cancelled_at
+        ? `${formatShortDateTime(b.cancelled_at)} (${b.cancelled_by === "admin" ? "admin" : "vendég"})`
+        : "–",
+    ],
+  ];
+
+  return (
+    <div className="max-w-2xl">
+      <Link href="/admin" className="link text-sm">← Foglalások</Link>
+      <h1 className="mt-3 font-serif text-4xl">{b.customer_name}</h1>
+      <div className="card mt-6">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-sm">
+          {rows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-muted">{k}</dt>
+              <dd className="whitespace-pre-wrap">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {active && (
+        <form action={cancelBookingAsAdmin} className="card mt-6">
+          <h2 className="font-serif text-2xl">Foglalás lemondása</h2>
+          <input type="hidden" name="id" value={b.id} />
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" name="notify" defaultChecked className="accent-rose-700" />
+            Értesítő email küldése a vendégnek
+          </label>
+          <div className="mt-4">
+            <ConfirmButton message="Biztosan lemondod ezt a foglalást?">Foglalás lemondása</ConfirmButton>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

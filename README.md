@@ -1,0 +1,95 @@
+# Juca Kozmetika – weboldal és online időpontfoglalás
+
+Next.js (App Router) weboldal Neon Postgres adatbázissal, Auth.js admin bejelentkezéssel és SMTP-s email küldéssel (Nodemailer).
+
+## Funkciók
+
+- **Weboldal:** főoldal, kezelések leírással, árlista, kapcsolat, adatkezelési tájékoztató.
+- **Időpontfoglalás** (`/idopontfoglalas`): kezelés kiválasztása, heti nézet, a nap időpontjai
+  *szabad / foglalt / nem foglalható* jelöléssel. Kötelező adatok: név, email, telefonszám.
+- **Megerősítés emailben:** foglaláskor a vendég egyedi linket kap. A foglalás a linken a
+  „Foglalás megerősítése” gombbal válik véglegessé. Ha nem erősíti meg időben (alapból 60 perc),
+  az időpont felszabadul.
+- **Lemondás:** ugyanazon a linken, ha a kezelésig még legalább **X nap** van hátra. X az admin
+  felületen állítható (*Beállítások > Lemondási határidő*). Utána csak telefonon lehet lemondani.
+- **Dupla foglalás kizárva:** az adatbázis `exclude` megszorítása nem enged átfedő aktív foglalást,
+  egyidejű kattintásnál sem.
+- **Admin felület** (`/admin`, email + jelszó, Auth.js): foglalások listája (közelgő, mai, korábbi, lemondott, keresés),
+  részletes adatlap, lemondás értesítő emaillel; kezelések és árak szerkesztése; foglalási
+  szabályok, nyitvatartás, zárva tartó napok.
+- **Kapcsolat űrlap:** SMTP-n keresztül emailt küld a kozmetikusnak, a válasz közvetlenül a
+  feladónak megy.
+- **Értesítések:** a kozmetikus emailt kap minden megerősített és lemondott foglalásról.
+
+## Beüzemelés
+
+### 1. Neon adatbázis
+
+1. Hozz létre egy projektet a [neon.tech](https://neon.tech) oldalon (régió: AWS Europe Central / Frankfurt).
+2. *Connect*: másold ki a **pooled** connection stringet, ez lesz a `DATABASE_URL`.
+3. Másold le a `.env.example` fájlt `.env.local` néven, és írd bele a `DATABASE_URL`-t és egy
+   `AUTH_SECRET`-et (`npx auth secret` generál egyet).
+4. Hozd létre a táblákat és a minta adatokat:
+   ```bash
+   npm install
+   npm run db:seed        # migráció + minta kezelések és nyitvatartás (csak üres adatbázisra)
+   ```
+   Későbbi séma változásoknál elég az `npm run db:migrate`.
+5. Hozd létre az admin felhasználót:
+   ```bash
+   npm run admin:create -- juca@example.hu "LegalabbTizKarakter" "Juca"
+   ```
+   Ugyanezzel a paranccsal lehet később jelszót cserélni.
+
+### 2. Email küldés (SMTP)
+
+Bármilyen SMTP szolgáltató használható, csak a `.env.local` (élesben a szerver `.env`) beállításai
+változnak: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`.
+
+| Szolgáltató | SMTP_HOST | SMTP_PORT | Megjegyzés |
+| --- | --- | --- | --- |
+| Rackhost tárhely email | a Rackhost által megadott levelezőszerver | 465 vagy 587 | felhasználó = a teljes email cím |
+| Brevo | `smtp-relay.brevo.com` | 587 | SMTP kulcs a Brevo *SMTP & API* oldalán |
+| Mailjet | `in-v3.mailjet.com` | 587 | felhasználó = API key, jelszó = secret key |
+
+A pontos adatokat mindig a szolgáltató felületén ellenőrizd. Az `EMAIL_FROM` címe legyen a
+szolgáltatónál engedélyezett (hitelesített) cím, és a domainhez állítsd be az általuk kért SPF és
+DKIM DNS rekordokat, különben a levelek a spam mappába kerülhetnek.
+
+### 3. Helyi futtatás
+
+```bash
+npm run dev
+```
+
+Ha nincs `SMTP_HOST`, a levelek (a linkekkel együtt) a szerver konzoljára íródnak ki.
+Helyi fejlesztéshez Neon helyett bármilyen Postgres 14+ is jó (`DATABASE_URL`).
+
+### 4. Élesítés Netlifyn
+
+Az éles oldal a Netlifyn fut. Minden pusholás után a Netlify lefuttatja az adatbázis migrációt,
+lefordítja és élesíti az oldalt (GitHub `main` ág = éles oldal a Neon `production` adatbázissal, `develop` ág =
+fejlesztői változat a Neon `develop` adatbázissal). Beállítás lépésről lépésre, a domainnel együtt:
+[docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md).
+
+## Testreszabás
+
+- Szalon adatai (cím, telefon, email): `src/lib/site.ts`
+- Kezelések, árak, nyitvatartás, szabályok: admin felületen
+- Adatkezelési tájékoztató: `src/app/(site)/adatvedelem/page.tsx` (minta szöveg, jogilag ellenőrizendő)
+
+## Felépítés
+
+| Hely | Tartalom |
+| --- | --- |
+| `db/migrations/` | Adatbázis séma és a `create_booking` függvény |
+| `db/seed.sql` | Minta kezelések és nyitvatartás |
+| `scripts/` | Migráció és admin létrehozó parancs |
+| `netlify.toml`, `docs/` | Netlify beállítás és telepítési leírás |
+| `src/app/(site)/` | Nyilvános oldalak |
+| `src/app/admin/`, `src/auth.ts` | Admin felület és Auth.js belépés |
+| `src/app/actions/` | Server actionök (foglalás, kapcsolat, admin) |
+| `src/app/api/idopontok/` | Szabad / foglalt időpontok lekérdezése |
+| `src/lib/` | Adatelérés, időzóna kezelés, email sablonok |
+
+Minden időpont Europe/Budapest időzónában értendő.

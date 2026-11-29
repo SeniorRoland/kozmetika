@@ -1,0 +1,15 @@
+# Netlify beállítások. A Next.js támogatást (OpenNext adapter) a Netlify automatikusan adja.
+[build]
+  # Előbb az adatbázis migráció fut az adott környezet DATABASE_URL-jén, utána a build.
+  command = "npm run db:migrate && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# A foglalási link oldalát ne indexeljék és ne gyorsítótárazzák
+[[headers]]
+  for = "/foglalas/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
