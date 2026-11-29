@@ -15,7 +15,8 @@ export default function PrivacyPage() {
         <p><strong>Adatkezelő:</strong> {site.name}, {site.address}, {site.publicEmail}</p>
         <h2 className="font-serif text-2xl">Milyen adatokat kezelünk?</h2>
         <p>Időpontfoglaláskor a nevedet, email címedet, telefonszámodat és az esetleges megjegyzésedet, a kapcsolat
-          űrlapon a nevedet, email címedet, telefonszámodat és az üzenetedet.</p>
+          űrlapon a nevedet, email címedet, telefonszámodat és az üzenetedet. Foglaláskor azt is rögzítjük, hogy
+          mikor nyilatkoztál arról, hogy elmúltál 18 éves, mert foglalni csak nagykorú vendég tud.</p>
         <h2 className="font-serif text-2xl">Mire használjuk?</h2>
         <p>Kizárólag a foglalás kezelésére, a foglalással kapcsolatos értesítésekre és a megkeresésed megválaszolására.
           Az adatokat harmadik félnek nem adjuk át, kivéve a működéshez szükséges szolgáltatókat (tárhely, adatbázis,
