@@ -1,14 +1,17 @@
 import { deleteTreatment, saveTreatment } from "@/app/actions/admin";
 import ActionForm from "@/components/admin/ActionForm";
 import ConfirmButton from "@/components/admin/ConfirmButton";
+import ImageManager from "@/components/admin/ImageManager";
 import TreatmentFields from "@/components/admin/TreatmentFields";
 import { requireAdmin } from "@/lib/auth";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { getAllTreatments } from "@/lib/data";
+import { getImagesFor, imageUrl } from "@/lib/images";
 
 export default async function AdminTreatmentsPage() {
   await requireAdmin();
   const treatments = await getAllTreatments();
+  const images = await getImagesFor(treatments.map((t) => t.id));
   const categories = [...new Set(treatments.map((t) => t.category))];
 
   return (
@@ -24,6 +27,7 @@ export default async function AdminTreatmentsPage() {
         <ActionForm action={saveTreatment} submitLabel="Hozzáadás" className="mt-4">
           <TreatmentFields categories={categories} />
         </ActionForm>
+        <p className="mt-3 text-xs text-muted">Képeket a kezelés mentése után, a kezelést lenyitva tölthetsz fel.</p>
       </details>
 
       <div className="mt-6 space-y-4">
@@ -35,15 +39,24 @@ export default async function AdminTreatmentsPage() {
                 <span className="ml-2 font-medium">{t.name}</span>
                 {!t.active && <span className="badge ml-2 bg-stone-200 text-stone-600">Inaktív</span>}
               </span>
-              <span className="text-sm">{formatDuration(t.duration_min)} · <strong>{formatPrice(t.price_huf)}</strong></span>
+              <span className="text-sm">
+                {(images.get(t.id)?.length ?? 0) > 0 && <span className="mr-2 text-xs text-muted">{images.get(t.id)!.length} kép ·</span>}
+                {formatDuration(t.duration_min)} · <strong>{formatPrice(t.price_huf)}</strong>
+              </span>
             </summary>
             <ActionForm action={saveTreatment} className="mt-4">
               <TreatmentFields t={t} categories={categories} />
             </ActionForm>
+            <ImageManager
+              treatmentId={t.id}
+              images={(images.get(t.id) ?? [])
+                .toSorted((a, b) => a.sort_order - b.sort_order)
+                .map((img) => ({ id: img.id, thumbUrl: imageUrl(img, "thumb"), alt: img.alt, isCover: img.is_cover }))}
+            />
             <form action={deleteTreatment} className="mt-3 text-right">
               <input type="hidden" name="id" value={t.id} />
-              <ConfirmButton className="btn-ghost !text-red-700" message={`Biztosan törlöd: ${t.name}? A korábbi foglalások megmaradnak.`}>
-                Törlés
+              <ConfirmButton className="btn-ghost !text-red-700" message={`Biztosan törlöd: ${t.name}? A képei is törlődnek, a korábbi foglalások megmaradnak.`}>
+                Kezelés törlése
               </ConfirmButton>
             </form>
           </details>

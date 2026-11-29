@@ -12,6 +12,7 @@
     "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "bcryptjs": "^3.0.3",
     "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
@@ -20,6 +21,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
