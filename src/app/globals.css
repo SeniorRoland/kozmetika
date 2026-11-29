@@ -135,3 +135,18 @@ body {
 .skeleton {
   @apply animate-pulse rounded-xl bg-stone-200/70;
 }
+
+/* Jogi szövegek (adatkezelési tájékoztató) markdownból */
+.legal h1 { @apply font-serif text-3xl leading-tight sm:text-4xl; }
+.legal h2 { @apply mt-10 font-serif text-2xl text-rose-dark; }
+.legal h3 { @apply mt-6 text-base font-semibold; }
+.legal p { @apply mt-3; }
+.legal ul { @apply mt-3 list-disc space-y-1 pl-5; }
+.legal ol { @apply mt-3 list-decimal space-y-2 pl-5; }
+.legal ul ul { @apply mt-1; }
+.legal hr { @apply my-8 border-stone-200; }
+.legal a { @apply text-rose-dark underline underline-offset-2 break-words; }
+.legal em { @apply text-muted; }
+.legal table { @apply mt-4 block w-full overflow-x-auto text-xs; }
+.legal th, .legal td { @apply border-b border-stone-100 py-2 pr-4 text-left align-top; }
+.legal th { @apply text-muted; }
