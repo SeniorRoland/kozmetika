@@ -16,7 +16,7 @@ Az Adatkezelő az adatkezelés során az Európai Parlament és a Tanács (EU) 2
 * **Egyéni vállalkozói nyilvántartási szám:** 59386348
 * **Adószám:** 90230976-1-34
 * **E-mail cím:** info@jucakozmetika.hu
-* **Telefonszám:** +36 20 545-9712
+* **Telefonszám:** +36 20 545 9712
 * **Honlap:** https://jucakozmetika.hu
 
 *(Az Adatkezelő a GDPR 37. cikke alapján nem köteles adatvédelmi tisztviselő kinevezésére.)*
