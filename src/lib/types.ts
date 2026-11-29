@@ -50,4 +50,6 @@ export type Booking = {
   confirmed_at: string | null;
   cancelled_at: string | null;
   cancelled_by: "customer" | "admin" | null;
+  /** Mikor nyilatkozott a vendég, hogy elmúlt 18 éves (korábbi foglalásoknál null). */
+  adult_confirmed_at: string | null;
 };

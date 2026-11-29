@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     rules: {
+      // A szöveges tartalmak (pl. src/content/adatkezelesi-tajekoztato.md) szövegként importálhatók
+      "*.md": { type: "text" },
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",

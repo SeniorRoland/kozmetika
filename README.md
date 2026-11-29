@@ -81,6 +81,50 @@ commitja kerül: `git tag v1.0 && git push origin v1.0`, ekkor egy GitHub Action
 erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésről lépésre, a domainnel együtt:
 [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md).
 
+## Fejlesztési folyamat
+
+| Ág | Szerepe |
+| --- | --- |
+| `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn a `develop--<oldalnév>.netlify.app` címen fut, a Neon `develop` adatbázisával. |
+| `main` | Kiadott verziók. Csak a `develop` ág merge-ével változik. |
+| `release` | Az éles oldal. Kézzel nem módosítjuk, a verzió tag állítja (GitHub Action). |
+
+1. **Új fejlesztés:** `git checkout develop && git pull`, majd `git checkout -b <ág-neve>`.
+2. **PR:** a fejlesztési ágból a **`develop`** ágba. A Netlify deploy previewt készít róla.
+3. **Verzió kiadása:** PR a `develop` ágból a `main` ágba, merge, majd verzió tag a mainen:
+   ```bash
+   git checkout main && git pull
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+   A tag hatására a `release` ág a tagelt commitra áll, és a Netlify élesít (lásd
+   [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md), 7. lépés).
+
+## Cookie hozzájárulás
+
+Az oldal első megnyitásakor cookie ablak jelenik meg (*Mindet elfogadom / Csak a szükségesek /
+Beállítások*). A döntést a `cookie_hozzajarulas` cookie tárolja 6 hónapig, a láblécben a
+*Cookie beállítások* linkkel bármikor módosítható. Új, hozzájárulást igénylő szkriptet (pl.
+analitika) így tegyél be, és vedd fel az adatkezelési tájékoztató cookie táblázatába:
+
+```tsx
+<ConsentGate category="statistics">
+  <Script src="https://plausible.io/js/script.js" data-domain="jucakozmetika.hu" />
+</ConsentGate>
+```
+
+Ha a cookie-k köre lényegesen változik, emeld a `CONSENT_VERSION` értékét (`src/lib/consent.ts`),
+és mindenkit újra megkérdez az oldal.
+
+## Adatmegőrzés
+
+Az adatkezelési tájékoztató szerint a foglalásokat a foglalt időponttól számított 6 hónapig
+tároljuk. A törlést a `netlify/functions/adattorles.mts` ütemezett függvény végzi minden nap
+03:00 UTC-kor, a `purge_old_bookings()` adatbázis függvénnyel (`db/migrations/004_adatmegorzes.sql`).
+A Netlify csak az éles oldalon futtatja, a futásokat a Netlify felületén a *Logs → Functions*
+alatt látod. Az emailben érkező kapcsolatfelvételi üzeneteket (6 hónap) a levelezőből kézzel
+kell törölni.
+
 ## Testreszabás
 
 - Szalon adatai (cím, telefon, email): `src/lib/site.ts`

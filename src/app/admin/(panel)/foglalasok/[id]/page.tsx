@@ -27,6 +27,10 @@ export default async function AdminBookingDetail({ params }: PageProps<"/admin/f
     ["Telefon", <a key="p" className="link" href={`tel:${b.phone}`}>{b.phone}</a>],
     ["Megjegyzés", b.note || "–"],
     ["Foglalás ideje", formatShortDateTime(b.created_at)],
+    [
+      "18 év feletti",
+      b.adult_confirmed_at ? `Igen, nyilatkozott (${formatShortDateTime(b.adult_confirmed_at)})` : "Nincs nyilatkozat (korábbi foglalás)",
+    ],
     ["Megerősítve", b.confirmed_at ? formatShortDateTime(b.confirmed_at) : "–"],
     [
       "Lemondva",

@@ -1,27 +1,25 @@
 import type { Metadata } from "next";
-import { site } from "@/lib/site";
+import { marked } from "marked";
+import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
+import tajekoztato from "@/content/adatkezelesi-tajekoztato.md";
 
 export const metadata: Metadata = { title: "Adatkezelési tájékoztató" };
 
-// FELTÉTELEZÉS: minta szöveg. Élesítés előtt jogi szakemberrel véglegesítendő.
+// A tájékoztató szövege: src/content/adatkezelesi-tajekoztato.md (ott szerkeszthető).
+// A fájl a repository része, ezért a belőle készült HTML megbízható.
+const html = marked.parse(tajekoztato, { async: false, gfm: true });
+
 export default function PrivacyPage() {
   return (
     <div className="container-page max-w-3xl py-16">
       <p className="eyebrow">Adatvédelem</p>
-      <h1 className="h1 mt-2">Adatkezelési tájékoztató</h1>
-      <div className="card mt-10 space-y-5 text-sm leading-relaxed">
-        <p><strong>Adatkezelő:</strong> {site.name}, {site.address}, {site.publicEmail}</p>
-        <h2 className="font-serif text-2xl">Milyen adatokat kezelünk?</h2>
-        <p>Időpontfoglaláskor a nevedet, email címedet, telefonszámodat és az esetleges megjegyzésedet, a kapcsolat
-          űrlapon a nevedet, email címedet, telefonszámodat és az üzenetedet.</p>
-        <h2 className="font-serif text-2xl">Mire használjuk?</h2>
-        <p>Kizárólag a foglalás kezelésére, a foglalással kapcsolatos értesítésekre és a megkeresésed megválaszolására.
-          Az adatokat harmadik félnek nem adjuk át, kivéve a működéshez szükséges szolgáltatókat (tárhely, adatbázis,
-          email küldés).</p>
-        <h2 className="font-serif text-2xl">Meddig őrizzük?</h2>
-        <p>A foglalási adatokat a kezelést követő legfeljebb 2 évig, a kapcsolat üzeneteket a megválaszolásukat követő 1 évig.</p>
-        <h2 className="font-serif text-2xl">Jogaid</h2>
-        <p>Kérheted az adataid megtekintését, helyesbítését vagy törlését a(z) {site.publicEmail} címen.</p>
+      <article className="legal card mt-4 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: html }} />
+      <div id="cookie" className="card mt-6 scroll-mt-24 text-sm">
+        <h2 className="font-serif text-2xl">Cookie beállítások</h2>
+        <p className="mt-2 text-muted">
+          A cookie-kkal kapcsolatos döntésedet itt bármikor megtekintheted és módosíthatod:{" "}
+          <CookieSettingsLink className="link" />.
+        </p>
       </div>
     </div>
   );
