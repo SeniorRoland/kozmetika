@@ -81,6 +81,25 @@ commitja kerül: `git tag v1.0 && git push origin v1.0`, ekkor egy GitHub Action
 erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésről lépésre, a domainnel együtt:
 [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md).
 
+## Fejlesztési folyamat
+
+| Ág | Szerepe |
+| --- | --- |
+| `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn a `develop--<oldalnév>.netlify.app` címen fut, a Neon `develop` adatbázisával. |
+| `main` | Kiadott verziók. Csak a `develop` ág merge-ével változik. |
+| `release` | Az éles oldal. Kézzel nem módosítjuk, a verzió tag állítja (GitHub Action). |
+
+1. **Új fejlesztés:** `git checkout develop && git pull`, majd `git checkout -b <ág-neve>`.
+2. **PR:** a fejlesztési ágból a **`develop`** ágba. A Netlify deploy previewt készít róla.
+3. **Verzió kiadása:** PR a `develop` ágból a `main` ágba, merge, majd verzió tag a mainen:
+   ```bash
+   git checkout main && git pull
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+   A tag hatására a `release` ág a tagelt commitra áll, és a Netlify élesít (lásd
+   [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md), 7. lépés).
+
 ## Testreszabás
 
 - Szalon adatai (cím, telefon, email): `src/lib/site.ts`

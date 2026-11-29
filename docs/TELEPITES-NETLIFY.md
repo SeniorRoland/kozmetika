@@ -13,9 +13,9 @@ Szerver nincs, amit karban kellene tartani, a HTTPS tanúsítványt is a Netlify
 | GitHub ág | Netlify környezet | Neon adatbázis ág | Cím |
 | --- | --- | --- | --- |
 | `release` (a `v*` tag állítja) | Production | `production` branch | https://jucakozmetika.hu |
-| `main` | Branch deploy | `develop` branch | https://main--&lt;oldalnév&gt;.netlify.app |
-| `develop` | Branch deploy | `develop` branch | https://develop--&lt;oldalnév&gt;.netlify.app |
-| pull request | Deploy Preview | `develop` branch | https://deploy-preview-N--&lt;oldalnév&gt;.netlify.app |
+| `main` (kiadott verziók) | Branch deploy | `develop` branch | https://main--&lt;oldalnév&gt;.netlify.app |
+| `develop` (fejlesztés) | Branch deploy | `develop` branch | https://develop--&lt;oldalnév&gt;.netlify.app |
+| pull request a `develop` vagy `main` ágba | Deploy Preview | `develop` branch | https://deploy-preview-N--&lt;oldalnév&gt;.netlify.app |
 
 Így a fejlesztés alatt álló változatok soha nem nyúlnak az éles foglalásokhoz.
 
@@ -82,7 +82,7 @@ Változó módosítása után új deploy kell: **Deploys > Trigger deploy > Depl
 - Branch deploys: **Let me add individual branches** > `develop` és `main`
   (mindkettő a Neon `develop` adatbázisát használja, mert nem éles kontextus)
 - Deploy Previews: **Any pull request against your production branch / branch deploy branches**
-  (így a main ágba nyitott PR-okról is készül előnézet)
+  (így a `develop` és a `main` ágba nyitott PR-okról is készül előnézet)
 
 ## 5. Domain beállítása (Rackhost DNS)
 
@@ -145,13 +145,15 @@ pusholás csak a `main--<oldalnév>.netlify.app` címen lévő tesztváltozatot 
 3. A környezeti változókat nem kell módosítani: a Production kontextus változói (Neon
    `production`) mostantól a `release` ágra vonatkoznak.
 
-**Élesítés:**
+**Élesítés (verzió kiadása):** a fejlesztés a `develop` ágon folyik (lásd README,
+*Fejlesztési folyamat*). Kiadáskor nyiss PR-t a `develop` ágból a `main` ágba, merge-eld, majd
+tegyél verzió taget a main ágra:
 
 ```bash
 git checkout main
 git pull
-git tag v1.1          # a következő szabad verziószám
-git push origin v1.1
+git tag v1.1.0        # a következő szabad verziószám
+git push origin v1.1.0
 ```
 
 **Visszaállás:** a Netlify **Deploys** listájában egy korábbi éles deployra **Publish deploy**
