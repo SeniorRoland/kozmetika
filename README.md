@@ -100,6 +100,22 @@ erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésr
    A tag hatására a `release` ág a tagelt commitra áll, és a Netlify élesít (lásd
    [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md), 7. lépés).
 
+## Cookie hozzájárulás
+
+Az oldal első megnyitásakor cookie ablak jelenik meg (*Mindet elfogadom / Csak a szükségesek /
+Beállítások*). A döntést a `cookie_hozzajarulas` cookie tárolja 6 hónapig, a láblécben a
+*Cookie beállítások* linkkel bármikor módosítható. Új, hozzájárulást igénylő szkriptet (pl.
+analitika) így tegyél be, és vedd fel az adatkezelési tájékoztató cookie táblázatába:
+
+```tsx
+<ConsentGate category="statistics">
+  <Script src="https://plausible.io/js/script.js" data-domain="jucakozmetika.hu" />
+</ConsentGate>
+```
+
+Ha a cookie-k köre lényegesen változik, emeld a `CONSENT_VERSION` értékét (`src/lib/consent.ts`),
+és mindenkit újra megkérdez az oldal.
+
 ## Testreszabás
 
 - Szalon adatai (cím, telefon, email): `src/lib/site.ts`
