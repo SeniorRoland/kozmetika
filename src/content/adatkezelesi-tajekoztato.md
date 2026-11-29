@@ -16,7 +16,7 @@ Az Adatkezelő az adatkezelés során az Európai Parlament és a Tanács (EU) 2
 * **Egyéni vállalkozói nyilvántartási szám:** 59386348
 * **Adószám:** 90230976-1-34
 * **E-mail cím:** info@jucakozmetika.hu
-* **Telefonszám:** +36 20 545 9712
+* **Telefonszám:** +36 20 545-9712
 * **Honlap:** https://jucakozmetika.hu
 
 *(Az Adatkezelő a GDPR 37. cikke alapján nem köteles adatvédelmi tisztviselő kinevezésére.)*
@@ -56,7 +56,16 @@ Az Adatkezelő az adatkezelés során az Európai Parlament és a Tanács (EU) 2
 
 ## 3. Adatfeldolgozók és harmadik országba történő adattovábbítás
 
-Az Adatkezelő a Honlap üzemeltetése és az üzenetek továbbítása érdekében az alábbi adatfeldolgozókat veszi igénybe:
+Az Adatkezelő a Honlap technikai üzemeltetése és az üzenetek továbbítása érdekében elsődleges adatfeldolgozót vesz igénybe, aki a Honlap működtetéséhez szükséges felhő- és tárhelyszolgáltatásokat további technikai szolgáltatókon (al-adatfeldolgozókon) keresztül biztosítja.
+
+### 3.1. Elsődleges technikai adatfeldolgozó
+
+* **Név:** Csuhai Roland (magánszemély)
+* **Lakcím:** 7623 Pécs, József Attila utca 27. 2. em. 6. a.
+* **Elérhetőség:** info@jucakozmetika.hu
+* **Végzett tevékenység:** A Honlap, az időpontfoglalási adatbázis, a domain név és a levelezőrendszer technikai üzemeltetése és karbantartása az Adatkezelő megbízása és utasításai alapján.
+
+### 3.2. Igénybe vett további adatfeldolgozók (technikai szolgáltatók)
 
 | Szolgáltató neve | Székhely / Elérhetőség | Végzett tevékenység | Szerver lokáció / Adattovábbítás |
 | :--- | :--- | :--- | :--- |
@@ -64,7 +73,7 @@ Az Adatkezelő a Honlap üzemeltetése és az üzenetek továbbítása érdekéb
 | **Netlify, Inc.** | 512 2nd Street, Suite 200, San Francisco, CA 94107, USA<br>https://www.netlify.com | Webalkalmazás hosting (a Honlap kiszolgálása és futtatása) | **US East (Ohio), USA.** A Netlify, Inc. részt vesz az **EU–USA Adatvédelmi Keretrendszerben** (EU-U.S. Data Privacy Framework), amely az Európai Bizottság megfelelőségi határozata alapján biztosítja a megfelelő adatvédelmi szintet. |
 | **Rackhost Zrt.** | 6722 Szeged, Tisza Lajos körút 41.<br>https://www.rackhost.hu | Domain regisztráció és levelezőszerver (SMTP) szolgáltatás (visszaigazoló és kapcsolatfelvételi e-mailek továbbítása) | **Magyarország / EU.** |
 
-Az Adatkezelő az adatokat harmadik fél részére marketing vagy egyéb kereskedelmi célból nem adja át, és nem értékesíti.
+Az Adatkezelő és az Adatfeldolgozók az adatokat harmadik fél részére marketing vagy egyéb kereskedelmi célból nem adják át, és nem értékesítik.
 
 ---
 
@@ -78,9 +87,9 @@ A Honlap kizárólag a webalkalmazás biztonságos és rendeltetésszerű műkö
 
 ## 5. Adatbiztonsági intézkedések
 
-Az Adatkezelő minden elvárható technikai és szervezési intézkedést megtesz a személyes adatok biztonsága érdekében:
+Az Adatkezelő és a technikai üzemeltetést végző Adatfeldolgozó minden elvárható technikai és szervezési intézkedést megtesz a személyes adatok biztonsága érdekében:
 * A Honlap és a felhasználó böngészője közötti adatforgalom titkosított csatornán (**HTTPS / SSL tanúsítvány**) keresztül zajlik.
-* Az adatbázishoz és a levelezőrendszerhez való hozzáférés kizárólag erős jelszóval és többfaktoros hitelesítéssel védett, ahhoz kizárólag az Adatkezelő fér hozzá.
+* Az adatbázishoz, a tárhelyszolgáltatásokhoz és a levelezőrendszerhez való hozzáférés kizárólag erős jelszóval és többfaktoros hitelesítéssel védett, ahhoz kizárólag az Adatkezelő és a technikai üzemeltetést végző Adatfeldolgozó fér hozzá.
 * Az adatbázis-szolgáltató automatikus biztonsági mentésekkel és titkosított adattárolással védi az adatokat az adatvesztés és az illetéktelen hozzáférés ellen.
 
 ---
