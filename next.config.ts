@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   // így az adminban mentett változás azonnal látszik.
   cacheComponents: false,
   poweredByHeader: false,
+  experimental: {
+    // Képfeltöltés: a böngésző előre kicsinyít, egy kérés legfeljebb ~4 MB
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

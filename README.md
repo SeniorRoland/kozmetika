@@ -5,6 +5,13 @@ Next.js (App Router) weboldal Neon Postgres adatbázissal, Auth.js admin bejelen
 ## Funkciók
 
 - **Weboldal:** főoldal, kezelések leírással, árlista, kapcsolat, adatkezelési tájékoztató.
+  Minden kezelésnek saját oldala van (`/kezelesek/<azonosító>`) a borítóképpel és a galériával.
+- **Kezelésképek:** kezelésenként egy borítókép és tetszőleges számú galériakép, sorrenddel és
+  alt szöveggel, az adminban a kezelést lenyitva kezelhetők. A borító a kezeléslistán, a főoldalon
+  és az árlistán jelenik meg. Feltöltéskor a szerver WebP-be alakítja és kicsinyíti a képet (nagy:
+  max. 1600 px, kicsi: 640 px); egy fájl legfeljebb 4 MB (a böngésző a nagyobb fotókat előtte
+  lekicsinyíti). A fájlok a **Netlify Blobs** tárban vannak, helyi fejlesztésnél a `.data/blobs/`
+  mappában; az adatbázis `treatment_images` táblája tárolja a sorrendet, a borítót és az alt szöveget.
 - **Időpontfoglalás** (`/idopontfoglalas`): kezelés kiválasztása, heti nézet, a nap időpontjai
   *szabad / foglalt / nem foglalható* jelöléssel. Kötelező adatok: név, email, telefonszám.
 - **Megerősítés emailben:** foglaláskor a vendég egyedi linket kap. A foglalás a linken a
@@ -77,7 +84,7 @@ erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésr
 ## Testreszabás
 
 - Szalon adatai (cím, telefon, email): `src/lib/site.ts`
-- Kezelések, árak, nyitvatartás, szabályok: admin felületen
+- Kezelések, árak, képek, nyitvatartás, szabályok: admin felületen
 - Adatkezelési tájékoztató: `src/app/(site)/adatvedelem/page.tsx` (minta szöveg, jogilag ellenőrizendő)
 
 ## Felépítés
@@ -90,8 +97,9 @@ erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésr
 | `netlify.toml`, `docs/` | Netlify beállítás és telepítési leírás |
 | `src/app/(site)/` | Nyilvános oldalak |
 | `src/app/admin/`, `src/auth.ts` | Admin felület és Auth.js belépés |
-| `src/app/actions/` | Server actionök (foglalás, kapcsolat, admin) |
+| `src/app/actions/` | Server actionök (foglalás, kapcsolat, admin, képek) |
+| `src/app/kepek/` | A kezelésképek kiszolgálása a Blobs tárból |
 | `src/app/api/idopontok/` | Szabad / foglalt időpontok lekérdezése |
-| `src/lib/` | Adatelérés, időzóna kezelés, email sablonok |
+| `src/lib/` | Adatelérés, időzóna kezelés, email sablonok, képtárolás (`images.ts`, `blobs.ts`) |
 
 Minden időpont Europe/Budapest időzónában értendő.

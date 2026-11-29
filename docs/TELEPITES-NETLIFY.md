@@ -164,6 +164,11 @@ Ha a tag nem a main ágon van, az Action hibát ír, és nem élesít.
   egy deploy > a build naplója.
 - **Visszaállás:** **Deploys** > egy korábbi, sikeres deploy > **Publish deploy**. Ha közben
   adatbázis migráció is futott, ellenőrizd, hogy a régi kód működik-e az új sémával.
+- **Kezelésképek:** a Netlify Blobs tárban vannak (`kezeles-kepek` nevű store), külön beállítás
+  nem kell hozzá. A Netlify felületén: **Project configuration > Blobs** (vagy *Storage*). A
+  deploy previewk (develop ág) ugyanazt a tárat használják, de a képek listáját az adatbázis
+  tárolja, így a develop adatbázisban feltöltött kép az élesen nem jelenik meg. Az éles és a
+  develop képeit ezért érdemes külön, a saját oldalukon feltölteni.
 - **Ingyenes keret:** egy kis szalon forgalma bőven belefér a Netlify és a Neon ingyenes csomagjába.
 - **Levelek:** ha nem érkeznek meg, nézd meg a Functions naplót (`Email küldési hiba`), és
   ellenőrizd az SMTP adatokat. A spam mappába kerülés ellen a domainhez az SPF és DKIM
