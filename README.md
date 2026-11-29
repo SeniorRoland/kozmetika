@@ -116,6 +116,15 @@ analitika) így tegyél be, és vedd fel az adatkezelési tájékoztató cookie 
 Ha a cookie-k köre lényegesen változik, emeld a `CONSENT_VERSION` értékét (`src/lib/consent.ts`),
 és mindenkit újra megkérdez az oldal.
 
+## Adatmegőrzés
+
+Az adatkezelési tájékoztató szerint a foglalásokat a foglalt időponttól számított 6 hónapig
+tároljuk. A törlést a `netlify/functions/adattorles.mts` ütemezett függvény végzi minden nap
+03:00 UTC-kor, a `purge_old_bookings()` adatbázis függvénnyel (`db/migrations/004_adatmegorzes.sql`).
+A Netlify csak az éles oldalon futtatja, a futásokat a Netlify felületén a *Logs → Functions*
+alatt látod. Az emailben érkező kapcsolatfelvételi üzeneteket (6 hónap) a levelezőből kézzel
+kell törölni.
+
 ## Testreszabás
 
 - Szalon adatai (cím, telefon, email): `src/lib/site.ts`
