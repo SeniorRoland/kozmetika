@@ -1,0 +1,43 @@
+# Élesítés tagre: egy v* tag (pl. v1.0) feltöltésekor ellenőrzi, hogy a tag a main ágon
+# van, majd a release ágat erre a commitra állítja. A Netlify éles (Production) ága a
+# release, így a release változása indítja az éles buildet.
+#
+# Visszaállás: tegyél új taget egy korábbi main commitra, vagy tageld újra a régi commitot
+# (pl. v1.0.1), és a release arra áll vissza.
+name: Élesítés tagre
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eles
+  cancel-in-progress: false
+
+jobs:
+  eles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: A tag a main ágon van?
+        run: |
+          tag_commit=$(git rev-parse "${GITHUB_REF}^{commit}")
+          git fetch --no-tags origin main
+          echo "Tag: ${GITHUB_REF_NAME} -> ${tag_commit}"
+          if ! git merge-base --is-ancestor "$tag_commit" origin/main; then
+            echo "::error::A(z) ${GITHUB_REF_NAME} tag nem a main ágon van, nincs élesítés."
+            exit 1
+          fi
+          echo "TAG_COMMIT=${tag_commit}" >> "$GITHUB_ENV"
+
+      - name: A release ág átállítása a tagre
+        run: |
+          git push --force origin "${TAG_COMMIT}:refs/heads/release"
+          echo "A release ág most: ${GITHUB_REF_NAME} (${TAG_COMMIT}). A Netlify élesít."

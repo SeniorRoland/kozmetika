@@ -3,13 +3,17 @@
 Az oldal a **Netlifyn** fut, az adatbázis a **Neonnál** van, a leveleket **SMTP**-n küldi
 (pl. a Rackhost email fiókból), a domain a **Rackhostnál** marad.
 
-**Hogyan működik:** a Netlify figyeli a GitHub repositoryt. Minden pusholás után magától
-lefuttatja az adatbázis migrációt (`npm run db:migrate`), lefordítja az oldalt, és élesíti.
+**Hogyan működik:** a Netlify figyeli a GitHub repositoryt. Pusholás után lefuttatja az
+adatbázis migrációt (`npm run db:migrate`), lefordítja az oldalt, és kiteszi. Élesbe viszont
+csak akkor kerül új verzió, ha a main ágon egy commitra `v` kezdetű taget teszel (pl. `v1.0`):
+ekkor egy GitHub Action a `release` ágat erre a commitra állítja, és a Netlify a `release`
+ágat élesíti. Lásd a [7. lépést](#7-élesítés-tagre).
 Szerver nincs, amit karban kellene tartani, a HTTPS tanúsítványt is a Netlify intézi.
 
 | GitHub ág | Netlify környezet | Neon adatbázis ág | Cím |
 | --- | --- | --- | --- |
-| `main` | Production | `production` branch | https://jucakozmetika.hu |
+| `release` (a `v*` tag állítja) | Production | `production` branch | https://jucakozmetika.hu |
+| `main` | Branch deploy | `develop` branch | https://main--&lt;oldalnév&gt;.netlify.app |
 | `develop` | Branch deploy | `develop` branch | https://develop--&lt;oldalnév&gt;.netlify.app |
 | pull request | Deploy Preview | `develop` branch | https://deploy-preview-N--&lt;oldalnév&gt;.netlify.app |
 
@@ -66,15 +70,19 @@ A titkos értékeknél pipáld be a **Contains secret values** opciót. A `DATAB
   email fiók beállításainál találod. Felhasználónév a teljes email cím.
 - A változók a buildre és a futó oldalra (Functions) is vonatkozzanak (ez az alapbeállítás).
 
-Változó módosítása után új deploy kell: **Deploys > Trigger deploy > Deploy site**.
+Változó módosítása után új deploy kell: **Deploys > Trigger deploy > Deploy site**. Élesben ez a
+`release` ág aktuális állapotát építi újra.
 
 ## 4. A `develop` ág automatikus élesítése
 
 **Project configuration > Build & deploy > Continuous deployment > Branches and deploy contexts > Configure:**
 
-- Production branch: `main` (a GitHub ág; az adatbázis ezt a Neon `production` ágával használja)
-- Branch deploys: **Let me add individual branches** > `develop`
-- Deploy Previews: **Any pull request against your production branch**
+- Production branch: `release` (a GitHub ág, ezt a tag állítja, lásd 7. lépés; az éles oldal a
+  Neon `production` ágát használja)
+- Branch deploys: **Let me add individual branches** > `develop` és `main`
+  (mindkettő a Neon `develop` adatbázisát használja, mert nem éles kontextus)
+- Deploy Previews: **Any pull request against your production branch / branch deploy branches**
+  (így a main ágba nyitott PR-okról is készül előnézet)
 
 ## 5. Domain beállítása (Rackhost DNS)
 
@@ -116,6 +124,39 @@ A `develop` adatbázisnál ugyanez a `develop` ág címével (ott a saját címe
 Az `admin:create` paranccsal később jelszót is lehet cserélni.
 
 Ezután nyisd meg a `https://jucakozmetika.hu/admin` oldalt, és lépj be.
+
+## 7. Élesítés tagre
+
+A Netlify éles ága a `release`, amit kézzel nem kell (és nem is érdemes) módosítani. Amikor a
+main ágon egy commitra `v` kezdetű taget teszel, a `.github/workflows/eles-tagre.yml` GitHub
+Action ellenőrzi, hogy a tag a main ágon van, és a `release` ágat erre a commitra állítja. A
+Netlify ezt észleli, lefuttatja a migrációt az éles adatbázison, és élesít. A main ágra
+pusholás csak a `main--<oldalnév>.netlify.app` címen lévő tesztváltozatot frissíti.
+
+**Egyszeri beállítás** (a régi, main alapú élesítésről átállva):
+
+1. Tedd fel a GitHubra a mostani éles állapotot taggel, így létrejön a `release` ág:
+   `git checkout main && git pull && git tag v1.0 && git push origin v1.0`.
+   A GitHub **Actions** fülén az *Élesítés tagre* futásnak zöldnek kell lennie.
+2. Netlify: **Project configuration > Build & deploy > Continuous deployment > Branches and
+   deploy contexts > Configure**: Production branch: `release`; Branch deploys: `develop` és
+   `main`; Deploy Previews: *Any pull request against your production branch / branch deploy
+   branches* (lásd 4. lépés).
+3. A környezeti változókat nem kell módosítani: a Production kontextus változói (Neon
+   `production`) mostantól a `release` ágra vonatkoznak.
+
+**Élesítés:**
+
+```bash
+git checkout main
+git pull
+git tag v1.1          # a következő szabad verziószám
+git push origin v1.1
+```
+
+**Visszaállás:** a Netlify **Deploys** listájában egy korábbi éles deployra **Publish deploy**
+(azonnali), vagy tegyél új taget egy korábbi main commitra, és a `release` ág arra áll vissza.
+Ha a tag nem a main ágon van, az Action hibát ír, és nem élesít.
 
 ## Hasznos tudnivalók
 

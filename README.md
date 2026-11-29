@@ -67,9 +67,11 @@ Helyi fejlesztéshez Neon helyett bármilyen Postgres 14+ is jó (`DATABASE_URL`
 
 ### 4. Élesítés Netlifyn
 
-Az éles oldal a Netlifyn fut. Minden pusholás után a Netlify lefuttatja az adatbázis migrációt,
-lefordítja és élesíti az oldalt (GitHub `main` ág = éles oldal a Neon `production` adatbázissal, `develop` ág =
-fejlesztői változat a Neon `develop` adatbázissal). Beállítás lépésről lépésre, a domainnel együtt:
+Az éles oldal a Netlifyn fut. Pusholás után a Netlify lefuttatja az adatbázis migrációt, és
+lefordítja az oldalt (GitHub `main` ág = éles oldal a Neon `production` adatbázissal, `develop` ág =
+fejlesztői változat a Neon `develop` adatbázissal). Élesbe csak a main ág `v*` taggel jelölt
+commitja kerül: `git tag v1.0 && git push origin v1.0`, ekkor egy GitHub Action a `release` ágat
+erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésről lépésre, a domainnel együtt:
 [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md).
 
 ## Testreszabás
