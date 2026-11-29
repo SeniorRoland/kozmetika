@@ -51,6 +51,7 @@ export default function BookingWizard({
   const [slot, setSlot] = useState<Slot | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [adult, setAdult] = useState(false);
   const [done, setDone] = useState<{ email: string; expiryMin: number } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -104,6 +105,7 @@ export default function BookingWizard({
         email: fd.get("email"),
         phone: fd.get("phone"),
         note: fd.get("note") ?? "",
+        adult: fd.get("adult") === "on",
         consent: fd.get("consent") === "on",
         website: fd.get("website") ?? "",
       });
@@ -293,6 +295,17 @@ export default function BookingWizard({
             </label>
             <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             <label className="sm:col-span-2 flex items-start gap-3 text-sm">
+              <input
+                name="adult"
+                type="checkbox"
+                required
+                checked={adult}
+                onChange={(e) => setAdult(e.target.checked)}
+                className="mt-1 accent-rose-700"
+              />
+              <span>Kijelentem, hogy elmúltam 18 éves. *</span>
+            </label>
+            <label className="sm:col-span-2 flex items-start gap-3 text-sm">
               <input name="consent" type="checkbox" required className="mt-1 accent-rose-700" />
               <span>
                 Elolvastam és elfogadom az <Link href="/adatvedelem" className="link" target="_blank">adatkezelési tájékoztatót</Link>. *
@@ -300,9 +313,12 @@ export default function BookingWizard({
             </label>
             {formError && <p className="alert-error sm:col-span-2" role="alert">{formError}</p>}
             <div className="sm:col-span-2">
-              <button type="submit" className="btn-primary" disabled={pending}>
+              <button type="submit" className="btn-primary" disabled={pending || !adult}>
                 {pending ? "Foglalás…" : "Időpont lefoglalása"}
               </button>
+              {!adult && (
+                <p className="mt-3 text-xs text-muted">Foglalni csak 18. életévét betöltött vendég tud.</p>
+              )}
               <p className="mt-3 text-xs text-muted">A foglalást az emailben kapott linkkel kell megerősítened.</p>
             </div>
           </form>

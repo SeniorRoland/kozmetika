@@ -40,10 +40,15 @@ export async function createBooking(input: unknown): Promise<CreateBookingResult
   let booking: Booking;
   try {
     // A create_booking függvény ellenőriz minden szabályt, és kizárja az ütközést.
-    const [{ id }] = await db()<{ id: string }[]>`
-      select create_booking(${data.treatmentId}, ${data.startAt}, ${data.name}, ${data.email},
-                            ${data.phone}, ${data.note}, ${hashToken(token)}) as id`;
-    [booking] = await db()<Booking[]>`select * from bookings where id = ${id}`;
+    // A 18 év feletti nyilatkozat idejét ugyanabban a tranzakcióban mentjük.
+    booking = await db().begin(async (tx) => {
+      const [{ id }] = await tx<{ id: string }[]>`
+        select create_booking(${data.treatmentId}, ${data.startAt}, ${data.name}, ${data.email},
+                              ${data.phone}, ${data.note}, ${hashToken(token)}) as id`;
+      const [b] = await tx<Booking[]>`
+        update bookings set adult_confirmed_at = now() where id = ${id} returning *`;
+      return b;
+    });
   } catch (e) {
     const message = e instanceof Error ? e.message : "";
     const code = Object.keys(DB_ERRORS).find((k) => message.includes(k));

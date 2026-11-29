@@ -13,6 +13,7 @@ export const bookingSchema = z.object({
   email: z.email("Adj meg egy érvényes email címet.").trim().max(254),
   phone,
   note: z.string().trim().max(1000).optional().default(""),
+  adult: z.literal(true, { message: "Foglalni csak 18. életévét betöltött vendég tud." }),
   consent: z.literal(true, { message: "A foglaláshoz el kell fogadnod az adatkezelési tájékoztatót." }),
   website: z.string().max(0).optional(), // honeypot
 });
