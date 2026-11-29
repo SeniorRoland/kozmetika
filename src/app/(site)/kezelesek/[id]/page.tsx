@@ -6,6 +6,11 @@ import { getActiveTreatment } from "@/lib/data";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { coverOf, getImagesFor, imageUrl } from "@/lib/images";
 
+// Az egyes kezelések oldala az első megnyitáskor készül el, utána gyorsítótárból jön.
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: PageProps<"/kezelesek/[id]">): Promise<Metadata> {
   const { id } = await params;
   const t = await getActiveTreatment(id);

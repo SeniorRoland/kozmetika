@@ -103,3 +103,8 @@ erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésr
 | `src/lib/` | Adatelérés, időzóna kezelés, email sablonok, képtárolás (`images.ts`, `blobs.ts`) |
 
 Minden időpont Europe/Budapest időzónában értendő.
+
+**Sebesség:** a tartalmi oldalak (főoldal, kezelések, árlista, kapcsolat) gyorsítótárból jönnek,
+az admin mentéskor azonnal frissíti őket. Ezért a `npm run build` alatt is el kell érni az
+adatbázist (a Netlify buildben ez adott, mert előtte a migráció is fut). Oldalváltáskor felül
+töltéscsík, lassabb oldalaknál (foglalás, admin) vázlat jelenik meg.
