@@ -2,7 +2,10 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { getOpeningHours } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+// A tartalmi oldalak (főoldal, kezelések, árlista, kapcsolat) gyorsítótárból jönnek. Az admin
+// mentéskor azonnal frissíti őket (revalidatePath), ez az óránkénti frissítés csak biztonsági háló.
+// A foglalási oldalak a kérés paraméterei miatt továbbra is minden kérésre renderelnek.
+export const revalidate = 3600;
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const hours = await getOpeningHours();

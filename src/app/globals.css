@@ -110,3 +110,28 @@ body {
     @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
   }
 }
+
+/* Oldalváltáskor a felső töltéscsík: lassan 90%-ig nő, betöltéskor kitölt és elhalványul. */
+.nav-progress > div {
+  width: 100%;
+  opacity: 0;
+  transition: opacity 300ms ease 150ms, width 200ms ease;
+}
+.nav-progress.is-loading > div {
+  opacity: 1;
+  transition: none;
+  animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+@keyframes nav-progress {
+  from { width: 0; }
+  10% { width: 30%; }
+  to { width: 90%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress.is-loading > div { animation: none; width: 60%; }
+}
+
+/* Töltés közbeni vázlat elemek */
+.skeleton {
+  @apply animate-pulse rounded-xl bg-stone-200/70;
+}
