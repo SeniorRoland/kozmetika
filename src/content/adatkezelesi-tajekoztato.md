@@ -41,6 +41,7 @@ Az Adatkezelő az adatkezelés során az Európai Parlament és a Tanács (EU) 2
 * **Az adatkezelés időtartama:** A foglalási adatokat az Adatkezelő a foglalt időponttól számított **6 hónapig** tárolja az adatbázisban, ezt követően az adatok törlésre kerülnek (kivéve, ha a vendég korábban kéri adatai törlését, és annak nincs jogszabályi akadálya).
 * **Az adatszolgáltatás elmaradásának következményei:** A név, e-mail cím, telefonszám, szolgáltatás és időpont megadása a foglalás teljesítéséhez elengedhetetlen; ezek hiányában az online időpontfoglalás nem rögzíthető. A megjegyzés mező kitöltése önkéntes.
 * **Korhatárra vonatkozó szabály:** A Honlap online időpontfoglalási felületét kizárólag 18. életévüket betöltött személyek vehetik igénybe, amelyről a vendég a foglalás során külön jelölőnégyzet bejelölésével nyilatkozik. 18 év alatti személyek önálló online időpontfoglalására nincs lehetőség.
+* **Telefonon vagy személyesen kért időpont:** Ha a vendég telefonon vagy személyesen kér időpontot, a foglalást az Adatkezelő rögzíti ugyanabban a rendszerben, a fenti céllal, jogalapon és időtartamig. Ilyenkor a vendég nevét, a választott szolgáltatást és az időpontot, valamint a vendég döntése szerint a telefonszámát, az e-mail címét és a megjegyzését kezeljük, és a vendég szóbeli nyilatkozatát arról, hogy elmúlt 18 éves. Ezekről a foglalásokról nem küldünk e-mailt.
 
 ---
 
