@@ -224,7 +224,9 @@ A terv: [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) (PR #11, a `develop
    szerint (lásd a tervben): lazább szabályok „Mégis rögzítem” felülbírálással, lemondás és
    végleges törlés, nincs módosítás, kötelező 18 év jelölés.
 
-További ötletek, amik még nem készültek el:
-- A README *Testreszabás* része még „minta szöveg”-ként említi az adatkezelési tájékoztatót, és a
-  *Élesítés Netlifyn* rész a `main` ágat nevezi élesnek. Ezt a `release` ágas működéshez kell
-  igazítani.
+További ötletek, amik még nem készültek el (a terv nyitott kérdéseiből, Roland döntésére várnak):
+- Szünet (átállási idő) a kezelések között, beállítható percben.
+- Kedvezmény vagy csomagár több kezelésnél (most az árak összege).
+- Kizáró kezelések (nem foglalhatók együtt), kezelésenként beállítva.
+- Részleges lemondás a vendégnek (most csak a teljes foglalás mondható le).
+- Admin foglalás módosítása (most törlés és újrarögzítés).

@@ -39,7 +39,8 @@ A példákban a domain `jucakozmetika.hu`. Cseréld a sajátodra.
 2. **Add new project > Import an existing project > GitHub**, engedélyezd a hozzáférést, és
    válaszd a `SeniorRoland/kozmetika` repositoryt.
 3. A build beállításokat a repository `netlify.toml` fájlja adja, itt nem kell semmit átírni:
-   - Branch to deploy: `main` (a GitHub ág)
+   - Branch to deploy: `main` (a GitHub ág; az első deployhoz jó, a 4. lépésben az éles ág
+     `release` lesz)
    - Build command: `npm run db:migrate && npm run build`
    - Publish directory: `.next`
 4. **Mielőtt az első buildet elindítanád**, add meg a környezeti változókat (3. lépés).
@@ -73,7 +74,7 @@ A titkos értékeknél pipáld be a **Contains secret values** opciót. A `DATAB
 Változó módosítása után új deploy kell: **Deploys > Trigger deploy > Deploy site**. Élesben ez a
 `release` ág aktuális állapotát építi újra.
 
-## 4. A `develop` ág automatikus élesítése
+## 4. Ágak és deploy környezetek
 
 **Project configuration > Build & deploy > Continuous deployment > Branches and deploy contexts > Configure:**
 

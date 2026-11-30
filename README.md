@@ -57,8 +57,8 @@ Next.js (App Router) weboldal Neon Postgres adatbázissal, Auth.js admin bejelen
 
 ### 2. Email küldés (SMTP)
 
-Bármilyen SMTP szolgáltató használható, csak a `.env.local` (élesben a szerver `.env`) beállításai
-változnak: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`.
+Bármilyen SMTP szolgáltató használható, csak a `.env.local` (élesben a Netlify környezeti
+változói) beállításai változnak: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`.
 
 | Szolgáltató | SMTP_HOST | SMTP_PORT | Megjegyzés |
 | --- | --- | --- | --- |
@@ -81,11 +81,19 @@ Helyi fejlesztéshez Neon helyett bármilyen Postgres 14+ is jó (`DATABASE_URL`
 
 ### 4. Élesítés Netlifyn
 
-Az éles oldal a Netlifyn fut. Pusholás után a Netlify lefuttatja az adatbázis migrációt, és
-lefordítja az oldalt (GitHub `main` ág = éles oldal a Neon `production` adatbázissal, `develop` ág =
-fejlesztői változat a Neon `develop` adatbázissal). Élesbe csak a main ág `v*` taggel jelölt
-commitja kerül: `git tag v1.0 && git push origin v1.0`, ekkor egy GitHub Action a `release` ágat
-erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésről lépésre, a domainnel együtt:
+Az éles oldal a Netlifyn fut. Minden deploynál a Netlify lefuttatja az adatbázis migrációt
+(`npm run db:migrate`), majd lefordítja az oldalt.
+
+| GitHub ág | Netlify | Neon adatbázis |
+| --- | --- | --- |
+| `release` | éles oldal (https://jucakozmetika.hu) | `production` |
+| `main` | kiadott verziók tesztváltozata (branch deploy) | `develop` |
+| `develop` | fejlesztői változat (branch deploy) | `develop` |
+| PR a `develop` vagy `main` ágba | deploy preview | `develop` |
+
+Élesbe csak a `main` ág `v*` taggel jelölt commitja kerül: a tag feltöltésekor egy GitHub Action
+a `release` ágat erre a commitra állítja, és a Netlify a `release` ágat élesíti. A `main` ágra
+pusholás önmagában nem élesít. Beállítás lépésről lépésre, a domainnel együtt:
 [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md).
 
 ## Fejlesztési folyamat
@@ -139,7 +147,9 @@ kell törölni.
 
 - Szalon adatai (cím, telefon, email): `src/lib/site.ts`
 - Kezelések, árak, képek, nyitvatartás, szabályok: admin felületen
-- Adatkezelési tájékoztató: `src/app/(site)/adatvedelem/page.tsx` (minta szöveg, jogilag ellenőrizendő)
+- Adatkezelési tájékoztató: `src/content/adatkezelesi-tajekoztato.md` (végleges szöveg, az
+  `/adatvedelem` oldal ebből készül). Csak a jóváhagyott szöveg kerülhet bele; ha a szalon adatai
+  vagy az adatkezelés változik (pl. új cookie, új szolgáltató), a tájékoztatót is frissíteni kell.
 
 ## Felépítés
 
@@ -148,7 +158,10 @@ kell törölni.
 | `db/migrations/` | Adatbázis séma és a `create_booking` függvény |
 | `db/seed.sql` | Minta kezelések és nyitvatartás |
 | `scripts/` | Migráció és admin létrehozó parancs |
-| `netlify.toml`, `docs/` | Netlify beállítás és telepítési leírás |
+| `netlify.toml`, `docs/` | Netlify beállítás, telepítési leírás, fejlesztési terv |
+| `netlify/functions/` | Ütemezett függvény: a régi foglalások napi törlése |
+| `.github/workflows/` | Élesítés tagre (a `release` ág állítása) |
+| `src/content/` | Az adatkezelési tájékoztató szövege (Markdown) |
 | `src/app/(site)/` | Nyilvános oldalak |
 | `src/app/admin/`, `src/auth.ts` | Admin felület és Auth.js belépés |
 | `src/app/actions/` | Server actionök (foglalás, kapcsolat, admin, képek) |
