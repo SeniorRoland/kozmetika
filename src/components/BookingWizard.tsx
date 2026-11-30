@@ -3,7 +3,9 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { createBooking } from "@/app/actions/booking";
+import TreatmentPicker from "@/components/TreatmentPicker";
 import type { Treatment } from "@/lib/types";
+import { MAX_TREATMENTS } from "@/lib/validation";
 
 type Slot = { start: string; time: string; state: "free" | "booked" | "unavailable" };
 type Day = { date: string; closed: boolean; slots: Slot[] };
@@ -32,6 +34,12 @@ function dayLabel(dateStr: string) {
 
 const price = (v: number) => `${new Intl.NumberFormat("hu-HU").format(v)} Ft`;
 
+function duration(min: number) {
+  if (min < 60) return `${min} perc`;
+  const h = Math.floor(min / 60);
+  return min % 60 ? `${h} óra ${min % 60} perc` : `${h} óra`;
+}
+
 export default function BookingWizard({
   treatments,
   initialTreatmentId,
@@ -42,8 +50,8 @@ export default function BookingWizard({
   horizonDays: number;
 }) {
   const [today] = useState(() => todayLocal());
-  const [treatmentId, setTreatmentId] = useState(
-    treatments.some((t) => t.id === initialTreatmentId) ? initialTreatmentId! : "",
+  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
+    treatments.some((t) => t.id === initialTreatmentId) ? [initialTreatmentId!] : [],
   );
   const [from, setFrom] = useState(today);
   const [days, setDays] = useState<Day[] | null>(null);
@@ -55,19 +63,23 @@ export default function BookingWizard({
   const [done, setDone] = useState<{ email: string; expiryMin: number } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const treatment = treatments.find((t) => t.id === treatmentId);
+  // A kiválasztott kezelések a beállított sorrendben (a treatments lista már így rendezett).
+  const selected = treatments.filter((t) => selectedIds.includes(t.id));
+  const totalMin = selected.reduce((sum, t) => sum + t.duration_min, 0);
+  const totalHuf = selected.reduce((sum, t) => sum + t.price_huf, 0);
+  const idsParam = selected.map((t) => t.id).join(",");
   const maxFrom = addDays(today, Math.max(horizonDays - PAGE_DAYS, 0));
 
   // Az időpontok betöltése. A "reload" növelésével újratölthető (pl. ütközés után).
   const [reload, setReload] = useState(0);
-  const requestKey = treatmentId ? `${treatmentId}|${from}|${reload}` : "";
+  const requestKey = idsParam ? `${idsParam}|${from}|${reload}` : "";
   const [loadedKey, setLoadedKey] = useState("");
   const loading = requestKey !== "" && loadedKey !== requestKey;
 
   useEffect(() => {
     if (!requestKey) return;
     let cancelled = false;
-    fetch(`/api/idopontok?kezeles=${treatmentId}&tol=${from}&napok=${PAGE_DAYS}`, { cache: "no-store" })
+    fetch(`/api/idopontok?kezeles=${idsParam}&tol=${from}&napok=${PAGE_DAYS}`, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error();
         const json = (await res.json()) as { days: Day[] };
@@ -88,18 +100,18 @@ export default function BookingWizard({
     return () => {
       cancelled = true;
     };
-  }, [requestKey, treatmentId, from]);
+  }, [requestKey, idsParam, from]);
 
   const selectedDay = days?.find((d) => d.date === selectedDate) ?? null;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!treatment || !slot) return;
+    if (selected.length === 0 || !slot) return;
     const fd = new FormData(e.currentTarget);
     setFormError(null);
     startTransition(async () => {
       const result = await createBooking({
-        treatmentId: treatment.id,
+        treatmentIds: selected.map((t) => t.id),
         startAt: slot.start,
         name: fd.get("name"),
         email: fd.get("email"),
@@ -138,39 +150,27 @@ export default function BookingWizard({
 
   return (
     <div className="space-y-10">
-      {/* 1. Kezelés */}
+      {/* 1. Kezelések */}
       <section aria-labelledby="step1">
         <h2 id="step1" className="step-title"><span className="step-num">1</span>Válassz kezelést</h2>
-        <select
-          className="input mt-4"
-          value={treatmentId}
-          onChange={(e) => {
-            setTreatmentId(e.target.value);
-            setDays(null);
-            setSlot(null);
-          }}
-          aria-label="Kezelés"
-        >
-          <option value="">– Válassz –</option>
-          {Object.entries(
-            treatments.reduce<Record<string, Treatment[]>>((acc, t) => {
-              (acc[t.category] ??= []).push(t);
-              return acc;
-            }, {}),
-          ).map(([cat, list]) => (
-            <optgroup key={cat} label={cat}>
-              {list.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} · {t.duration_min} perc · {price(t.price_huf)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <p className="mt-2 text-sm text-muted">
+          Egy időpontra több kezelést is választhatsz (legfeljebb {MAX_TREATMENTS}-öt), ezek egymás után következnek.
+        </p>
+        <div className="mt-4">
+          <TreatmentPicker
+            treatments={treatments}
+            selectedIds={selectedIds}
+            onChange={(ids) => {
+              setSelectedIds(ids);
+              setSlot(null);
+              setFormError(null);
+            }}
+          />
+        </div>
       </section>
 
       {/* 2. Időpont */}
-      {treatment && (
+      {selected.length > 0 && (
         <section aria-labelledby="step2">
           <h2 id="step2" className="step-title"><span className="step-num">2</span>Válassz időpontot</h2>
 
@@ -244,14 +244,16 @@ export default function BookingWizard({
               {selectedDay.closed ? (
                 <p className="mt-4 text-muted">Ezen a napon zárva vagyunk.</p>
               ) : selectedDay.slots.length === 0 ? (
-                <p className="mt-4 text-muted">Erre a napra ez a kezelés nem fér bele a nyitvatartásba.</p>
+                <p className="mt-4 text-muted">
+                  Erre a napra {selected.length > 1 ? "ennyi kezelés" : "ez a kezelés"} nem fér bele a nyitvatartásba.
+                </p>
               ) : (
                 <div className="mt-4 grid grid-cols-4 sm:grid-cols-6 gap-2">
                   {selectedDay.slots.map((s) => (
                     <button
                       key={s.start}
                       type="button"
-                      disabled={s.state !== "free"}
+                      disabled={s.state !== "free" || loading}
                       onClick={() => setSlot(s)}
                       aria-pressed={slot?.start === s.start}
                       title={s.state === "booked" ? "Foglalt" : s.state === "unavailable" ? "Nem foglalható" : "Szabad"}
@@ -269,12 +271,27 @@ export default function BookingWizard({
       )}
 
       {/* 3. Adatok */}
-      {treatment && slot && selectedDay && (
+      {selected.length > 0 && slot && selectedDay && (
         <section aria-labelledby="step3">
           <h2 id="step3" className="step-title"><span className="step-num">3</span>Add meg az adataid</h2>
           <div className="mt-4 rounded-2xl bg-blush/60 p-4 text-sm">
-            <strong>{treatment.name}</strong> · <span>{dayLabel(selectedDay.date).long}</span>{" "}
-            {slot.time} · {treatment.duration_min} perc · {price(treatment.price_huf)}
+            <p>
+              <strong>{dayLabel(selectedDay.date).long}</strong> {slot.time}
+            </p>
+            <ul className="mt-2 space-y-0.5">
+              {selected.map((t) => (
+                <li key={t.id} className="flex flex-wrap justify-between gap-x-4">
+                  <span>{t.name}</span>
+                  <span className="text-muted whitespace-nowrap">{duration(t.duration_min)} · {price(t.price_huf)}</span>
+                </li>
+              ))}
+            </ul>
+            {selected.length > 1 && (
+              <p className="mt-2 flex flex-wrap justify-between gap-x-4 border-t border-rose-200 pt-2 font-medium">
+                <span>Összesen</span>
+                <span className="whitespace-nowrap">{duration(totalMin)} · {price(totalHuf)}</span>
+              </p>
+            )}
           </div>
           <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
             <label className="field sm:col-span-2">

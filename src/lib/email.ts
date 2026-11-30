@@ -98,18 +98,32 @@ export type BookingMailData = {
   email: string;
   phone: string;
   note?: string | null;
+  /** Összefűzött kezelésnevek (a foglalás összesítése). */
   treatmentName: string;
+  /** Teljes időtartam percben. */
   durationMin?: number;
+  /** Végösszeg. */
   priceHuf: number;
+  /** A foglalás kezelései; több kezelésnél tételesen jelennek meg. */
+  items?: { name: string; durationMin: number; priceHuf: number }[];
   startAt: string;
 };
 
+const label = `style="color:#8a7b78;padding-right:16px;vertical-align:top"`;
+
 function details(b: BookingMailData) {
+  const items = b.items ?? [];
+  const treatments =
+    items.length > 1
+      ? `<tr><td ${label}>Kezelések</td><td>${items
+          .map((i) => `${escapeHtml(i.name)} <span style="color:#8a7b78">(${formatDuration(i.durationMin)}, ${formatPrice(i.priceHuf)})</span>`)
+          .join("<br>")}</td></tr>`
+      : `<tr><td ${label}>Kezelés</td><td>${escapeHtml(b.treatmentName)}</td></tr>`;
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.7">
-<tr><td style="color:#8a7b78;padding-right:16px">Kezelés</td><td>${escapeHtml(b.treatmentName)}</td></tr>
-<tr><td style="color:#8a7b78;padding-right:16px">Időpont</td><td>${escapeHtml(formatDateTime(b.startAt))}</td></tr>
-${b.durationMin ? `<tr><td style="color:#8a7b78;padding-right:16px">Időtartam</td><td>${formatDuration(b.durationMin)}</td></tr>` : ""}
-<tr><td style="color:#8a7b78;padding-right:16px">Ár</td><td>${formatPrice(b.priceHuf)}</td></tr>
+${treatments}
+<tr><td ${label}>Időpont</td><td>${escapeHtml(formatDateTime(b.startAt))}</td></tr>
+${b.durationMin ? `<tr><td ${label}>${items.length > 1 ? "Teljes időtartam" : "Időtartam"}</td><td>${formatDuration(b.durationMin)}</td></tr>` : ""}
+<tr><td ${label}>${items.length > 1 ? "Végösszeg" : "Ár"}</td><td>${formatPrice(b.priceHuf)}</td></tr>
 </table>`;
 }
 

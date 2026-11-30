@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { canCancel, findBookingByToken, logRejected, toMailData } from "@/lib/bookings";
+import { bookingError } from "@/lib/booking-errors";
+import { canCancel, findBookingByToken, loadMailData, logRejected } from "@/lib/bookings";
 import { getSettings } from "@/lib/data";
 import { db } from "@/lib/db";
 import {
@@ -20,16 +21,6 @@ export type CreateBookingResult =
   | { ok: true; email: string; expiryMin: number }
   | { ok: false; error: string; slotTaken?: boolean };
 
-const DB_ERRORS: Record<string, string> = {
-  SLOT_TAKEN: "Ezt az időpontot közben valaki lefoglalta. Kérjük, válassz másikat.",
-  TOO_SOON: "Ez az időpont már túl közel van, kérjük, válassz későbbit.",
-  TOO_FAR: "Ilyen messzire előre még nem lehet foglalni.",
-  OUTSIDE_OPENING_HOURS: "Ez az időpont nyitvatartási időn kívül esik.",
-  INVALID_SLOT: "Érvénytelen időpont.",
-  CLOSED_DAY: "Ezen a napon zárva vagyunk.",
-  TREATMENT_NOT_FOUND: "A kiválasztott kezelés nem foglalható.",
-};
-
 export async function createBooking(input: unknown): Promise<CreateBookingResult> {
   const parsed = bookingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
@@ -43,28 +34,22 @@ export async function createBooking(input: unknown): Promise<CreateBookingResult
     // A 18 év feletti nyilatkozat idejét ugyanabban a tranzakcióban mentjük.
     booking = await db().begin(async (tx) => {
       const [{ id }] = await tx<{ id: string }[]>`
-        select create_booking(${data.treatmentId}, ${data.startAt}, ${data.name}, ${data.email},
+        select create_booking(${data.treatmentIds}::uuid[], ${data.startAt}, ${data.name}, ${data.email},
                               ${data.phone}, ${data.note}, ${hashToken(token)}) as id`;
       const [b] = await tx<Booking[]>`
         update bookings set adult_confirmed_at = now() where id = ${id} returning *`;
       return b;
     });
   } catch (e) {
-    const message = e instanceof Error ? e.message : "";
-    const code = Object.keys(DB_ERRORS).find((k) => message.includes(k));
-    if (!code) console.error("create_booking hiba", e);
-    return {
-      ok: false,
-      error: code ? DB_ERRORS[code] : "Nem sikerült a foglalás, kérjük, próbáld újra.",
-      slotTaken: code === "SLOT_TAKEN",
-    };
+    const err = bookingError(e);
+    if (!err.code) console.error("create_booking hiba", e);
+    return { ok: false, error: err.message, slotTaken: err.code === "SLOT_TAKEN" };
   }
 
   const settings = await getSettings();
-  const durationMin = Math.round((new Date(booking.end_at).getTime() - new Date(booking.start_at).getTime()) / 60000);
 
   try {
-    await sendEmail(confirmRequestEmail({ ...toMailData(booking), durationMin }, token, settings.pending_expiry_min));
+    await sendEmail(confirmRequestEmail(await loadMailData(booking), token, settings.pending_expiry_min));
   } catch (e) {
     console.error(e);
     // Ha a levél nem ment ki, ne foglalja tovább az időpontot.
@@ -91,7 +76,7 @@ export async function confirmBooking(formData: FormData) {
   if (updated) {
     const settings = await getSettings();
     const salon = settings.notification_email || env.salonEmail;
-    const mail = toMailData(updated);
+    const mail = await loadMailData(updated);
     await Promise.allSettled([
       sendEmail(bookingConfirmedEmail(mail, token, settings.cancel_deadline_days)),
       salon
@@ -120,7 +105,7 @@ export async function cancelBookingByCustomer(formData: FormData) {
     returning *`;
 
   if (updated) {
-    const mail = toMailData(updated);
+    const mail = await loadMailData(updated);
     const salon = settings.notification_email || env.salonEmail;
     await Promise.allSettled([
       sendEmail(bookingCancelledEmail(mail, false)),

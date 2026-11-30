@@ -14,7 +14,7 @@ export type DayAvailability = {
 };
 
 /**
- * Kiszámolja az adott kezelés időpontjait a megadott napokra.
+ * Kiszámolja az adott kezelés időpontjait a megadott napokra (admin: lazább szabályokkal).
  * "booked": más foglalás miatt foglalt, "unavailable": túl közeli vagy túl távoli időpont.
  * Személyes adat nem kerül ki, csak a foglalt idősávok.
  */
@@ -22,6 +22,7 @@ export async function getAvailability(
   durationMin: number,
   fromDate: string,
   days: number,
+  { admin = false }: { admin?: boolean } = {},
 ): Promise<DayAvailability[]> {
   const toDate = addDays(fromDate, days - 1);
   const [settings, hours, closures] = await Promise.all([
@@ -41,8 +42,9 @@ export async function getAvailability(
   const busy = busyRows.map((b) => [new Date(b.start_at).getTime(), new Date(b.end_at).getTime()] as const);
 
   const now = Date.now();
-  const earliest = now + settings.min_notice_hours * 3_600_000;
-  const latest = now + settings.booking_horizon_days * 86_400_000;
+  // Az adminra az előre jelzés és a foglalási horizont nem vonatkozik, csak a múlt nem foglalható.
+  const earliest = admin ? now : now + settings.min_notice_hours * 3_600_000;
+  const latest = admin ? Infinity : now + settings.booking_horizon_days * 86_400_000;
   const hoursByDay = new Map(hours.map((h) => [h.weekday, h]));
 
   const result: DayAvailability[] = [];

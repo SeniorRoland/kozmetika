@@ -6,11 +6,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn as authSignIn, signOut as authSignOut } from "@/auth";
 import { requireAdmin } from "@/lib/auth";
-import { logRejected, toMailData } from "@/lib/bookings";
+import { bookingError } from "@/lib/booking-errors";
+import { loadMailData, logRejected } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import { bookingCancelledEmail, sendEmail } from "@/lib/email";
 import { deleteStoredImage } from "@/lib/images";
+import { timeToMinutes, zonedToUtc } from "@/lib/time";
 import type { Booking } from "@/lib/types";
+import { adminBookingSchema, firstError } from "@/lib/validation";
 
 export type FormState = { status: "idle" | "ok" | "error"; message?: string };
 
@@ -46,11 +49,48 @@ export async function cancelBookingAsAdmin(formData: FormData) {
      where id = ${id} and status in ('pending', 'confirmed')
     returning *`;
 
-  if (updated && notify) {
-    await Promise.allSettled([sendEmail(bookingCancelledEmail(toMailData(updated), true))]).then(logRejected);
+  // Admin által rögzített foglalásról nem megy levél (a vendégnek nincs foglalási linkje sem).
+  if (updated && notify && updated.created_by === "customer") {
+    await Promise.allSettled([sendEmail(bookingCancelledEmail(await loadMailData(updated), true))]).then(logRejected);
   }
   revalidatePath("/admin", "layout");
   redirect(`/admin/foglalasok/${id}`);
+}
+
+export type AdminBookingResult = { ok: true; id: string } | { ok: false; error: string; slotTaken?: boolean };
+
+/**
+ * Foglalás rögzítése az admin felületről (pl. telefonos bejelentkezésnél): azonnal megerősített,
+ * nincs vendég link, és nem megy ki email. A szabályokat a create_booking_admin ellenőrzi.
+ */
+export async function createBookingAsAdmin(input: unknown): Promise<AdminBookingResult> {
+  await requireAdmin();
+  const parsed = adminBookingSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: firstError(parsed.error) };
+  const d = parsed.data;
+  const startAt = zonedToUtc(d.date, timeToMinutes(d.time)).toISOString();
+
+  let id: string;
+  try {
+    [{ id }] = await db()<{ id: string }[]>`
+      select create_booking_admin(${d.treatmentIds}::uuid[], ${startAt}, ${d.name}, ${d.email},
+                                  ${d.phone}, ${d.note}, ${d.force}) as id`;
+  } catch (e) {
+    const err = bookingError(e, true);
+    if (!err.code) console.error("create_booking_admin hiba", e);
+    return { ok: false, error: err.message, slotTaken: err.code === "SLOT_TAKEN" };
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: true, id };
+}
+
+/** Admin által rögzített foglalás végleges törlése (a tételeivel együtt). Email nem megy ki. */
+export async function deleteBookingAsAdmin(formData: FormData) {
+  await requireAdmin();
+  const id = z.uuid().parse(formData.get("id"));
+  await db()`delete from bookings where id = ${id} and created_by = 'admin'`;
+  revalidatePath("/admin", "layout");
+  redirect("/admin");
 }
 
 // ---------------------------------------------------------------- kezelések
