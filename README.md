@@ -87,11 +87,14 @@ erre állítja, és a Netlify a `release` ágat élesíti. Beállítás lépésr
 
 | Ág | Szerepe |
 | --- | --- |
+| `feature/<ág-neve>` | Új funkció fejlesztése. A `develop` ágból indul, PR-ral megy vissza oda. |
+| `bugfix/<ág-neve>` | Javítás egy már a `develop` ágon lévő funkcióban. A `develop` ágból indul, PR-ral megy vissza oda. |
 | `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn a `develop--<oldalnév>.netlify.app` címen fut, a Neon `develop` adatbázisával. |
 | `main` | Kiadott verziók. Csak a `develop` ág merge-ével változik. |
 | `release` | Az éles oldal. Kézzel nem módosítjuk, a verzió tag állítja (GitHub Action). |
 
-1. **Új fejlesztés:** `git checkout develop && git pull`, majd `git checkout -b <ág-neve>`.
+1. **Új fejlesztés:** `git checkout develop && git pull`, majd új funkciónál
+   `git checkout -b feature/<ág-neve>`, javításnál `git checkout -b bugfix/<ág-neve>`.
 2. **PR:** a fejlesztési ágból a **`develop`** ágba. A Netlify deploy previewt készít róla.
 3. **Verzió kiadása:** PR a `develop` ágból a `main` ágba, merge, majd verzió tag a mainen:
    ```bash

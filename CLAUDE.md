@@ -21,14 +21,18 @@ döntés, kiadás, szabály), ezt a fájlt is frissítsd ugyanabban a PR-ban.
 
 1. **Pusholás, PR nyitás, merge és tag előtt kérdezz.** Csak akkor tedd meg, ha Roland kifejezetten
    kéri, vagy rákérdezésre jóváhagyja. A `main` ágba soha ne merge-elj kérés nélkül.
-2. **Új ág mindig a `develop` ágból** indul (`git checkout develop && git pull`, majd
-   `git checkout -b <ág-neve>`), és a PR is a **`develop`** ágba megy.
+2. **Új ág mindig a `develop` ágból** indul, a helyi repóban (`git checkout develop && git pull`,
+   majd `git checkout -b <ág-neve>`), és a PR is a **`develop`** ágba megy. Az ág típusa:
+   - **Új funkció:** `feature/<ág-neve>` (pl. `feature/admin-foglalas`).
+   - **Javítás** egy már a `develop` ágon lévő funkcióban: `bugfix/<ág-neve>`
+     (pl. `bugfix/foglalas-idozona`).
 3. **A helyi, nem commitolt változtatásokat ne írd felül.** Ha a munkakönyvtár nem tiszta, előbb
    kérdezz.
 4. **Hitelesítő adatokat ne kérj a chatben.** A beállítások helye a `.env.local`, a mintája a
    `.env.example`. A `.env.local` fájlt és bármilyen kulcsot soha ne commitolj.
 5. **Ágat ne törölj** és ne írd át más ág történetét (force push) kérés nélkül.
-6. Ág neve: rövid, magyar, kötőjeles (pl. `adatok-automatikus-torlese`). Commit üzenet: magyar,
+6. Ág neve: `feature/` vagy `bugfix/` előtag, utána rövid, magyar, kötőjeles, ékezet nélküli név
+   (pl. `feature/adatok-automatikus-torlese`). Commit üzenet: magyar,
    felszólító vagy főnévi összefoglaló az első sorban (pl. „Foglalás csak 18 év felett: kötelező
    nyilatkozat”).
 
@@ -54,13 +58,14 @@ src/app/(site)/          nyilvános oldalak: főoldal, kezelesek, kezelesek/[id]
                          kapcsolat, adatvedelem, idopontfoglalas, foglalas/[token]
 src/app/admin/           belepes, (panel): foglalások, foglalasok/[id], kezelesek, beallitasok
 src/app/actions/         szerver akciók: booking.ts, admin.ts, contact.ts, images.ts
-src/app/api/idopontok/   szabad időpontok JSON-ben (?kezeles=<uuid>&tol=YYYY-MM-DD&napok=7)
+src/app/api/idopontok/   szabad időpontok JSON-ben (?kezeles=<uuid>[,<uuid>…]&tol=YYYY-MM-DD&napok=7)
 src/app/kepek/           képek kiszolgálása a Blobs tárból (/kepek/<kulcs>)
 src/lib/                 db.ts, data.ts, slots.ts (időpontszámítás), bookings.ts, email.ts,
                          validation.ts (zod), consent.ts (cookie), site.ts (szalon adatai), env.ts
 src/components/          BookingWizard (foglalási űrlap), consent/ (cookie ablak), admin/
 src/content/             adatkezelesi-tajekoztato.md (az /adatvedelem oldal szövege)
-db/migrations/           001_init, 002_treatment_images, 003_adult_confirmation, 004_adatmegorzes
+db/migrations/           001_init, 002_treatment_images, 003_adult_confirmation, 004_adatmegorzes,
+                         005_booking_items
 netlify/functions/       adattorles.mts (napi ütemezett törlés)
 .github/workflows/       eles-tagre.yml (élesítés tagre)
 docs/                    TELEPITES-NETLIFY.md, FEJLESZTESI-TERV.md
@@ -68,19 +73,70 @@ docs/                    TELEPITES-NETLIFY.md, FEJLESZTESI-TERV.md
 
 ## Helyi futtatás
 
+A helyi gépen (Windows, PowerShell vagy Git Bash) az alábbi sorrendben. Node.js 22 vagy újabb kell
+(a Netlify a 22-est használja).
+
+### 1. Ág és függőségek
+
 ```bash
-npm install
-cp .env.example .env.local        # töltsd ki: DATABASE_URL (Neon develop, pooled), AUTH_SECRET, SMTP_*
-npm run db:migrate                # új migrációk futtatása (db/migrations, ABC sorrendben)
-npm run db:seed                   # migráció + minta adatok, csak üres adatbázisra
-npm run admin:create -- <email> "<jelszó min. 10 karakter>" "<név>"   # admin létrehozása, jelszócsere
-npm run dev                       # http://localhost:3000
+cd C:\work\projects\juca-kozmetika
+git status                         # a munkakönyvtár legyen tiszta (különben előbb kérdezz)
+git checkout develop && git pull
+git checkout -b feature/<ág-neve>  # javításnál: bugfix/<ág-neve>
+npm install                        # a package-lock.json változásakor is futtasd (vagy: npm ci)
 ```
 
-- Ha nincs `SMTP_HOST`, a levelek (a linkekkel együtt) a szerver konzoljára íródnak ki.
-- Helyben a `develop` Neon adatbázist használd, soha ne a `production`-t.
-- Ellenőrzés PR előtt: `npx tsc --noEmit`, `npm run lint`, `npm run build`. A buildhez
-  adatbázis kell, mert a tartalmi oldalak build közben előre renderelődnek (ISR).
+### 2. Környezeti változók (`.env.local`)
+
+Ha még nincs `.env.local`, másold le a mintát (`cp .env.example .env.local`), és töltsd ki. A
+fájlt Roland tölti ki, a tartalmát ne kérd el a chatben, és soha ne commitold.
+
+| Változó | Helyben |
+| --- | --- |
+| `DATABASE_URL` | A Neon **`develop`** branch *pooled* connection stringje. Soha ne a `production`. |
+| `AUTH_SECRET` | Bármilyen hosszú véletlen szöveg (`npx auth secret`). |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` (az emailekben lévő linkekhez). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | Üresen hagyott `SMTP_HOST` esetén a levelek a szerver konzoljára íródnak ki, a linkekkel együtt. Ha ki van töltve, valódi levelek mennek ki: teszteléskor csak saját címre foglalj. |
+| `SALON_EMAIL` | A szalon értesítései ide mennek (az admin beállítás felülírja). |
+
+A `.env.local` fájlt a Next.js és az `npm run db:*` / `admin:create` szkriptek is beolvassák.
+
+### 3. Adatbázis
+
+```bash
+npm run db:migrate     # a még le nem futott db/migrations fájlok, ABC sorrendben
+```
+
+- Üres adatbázisnál az `npm run db:seed` a migráció után minta kezeléseket és nyitvatartást is
+  betölt (nem üres adatbázison a seed kimarad).
+- A Neon `develop` adatbázisát a `develop` ág Netlify deployja és a deploy previewk is használják.
+  Új migrációt csak akkor futtass rajta, ha a hozzá tartozó kód a `develop` felé tart, és a
+  migráció visszafelé kompatibilis. Bizonytalan esetben előbb kérdezd meg Rolandot.
+- Admin felhasználó létrehozása vagy jelszócsere:
+  `npm run admin:create -- <email> "<jelszó, min. 10 karakter>" "<név>"`
+
+### 4. Fejlesztői szerver
+
+```bash
+npm run dev            # http://localhost:3000, admin: http://localhost:3000/admin
+```
+
+- A képek helyben a `.data/blobs/` mappába kerülnek (Netlify Blobs helyett), ez nincs a gitben.
+- A `next dev` az `AGENTS.md` elejére visszaírja a Next.js blokkot; ezt commitold a munkával
+  együtt (lásd ott).
+- Kipróbálandó: a módosított oldalak a böngészőben, foglalásnál a teljes út (kezelés, időpont,
+  adatok, megerősítő link a konzolon vagy az emailben, lemondás), és az admin adatlap.
+
+### 5. Ellenőrzés PR előtt
+
+```bash
+npx tsc --noEmit       # típusellenőrzés (új útvonalaknál előtte: npx next typegen)
+npm run lint
+npm run build          # adatbázis kell hozzá, mert a tartalmi oldalak build közben renderelődnek (ISR)
+```
+
+Ha mindhárom hibátlan, commit a feature vagy bugfix ágon, majd Roland jóváhagyásával push és PR
+a `develop` ágba.
 
 ## Git munkafolyamat és kiadás
 
@@ -90,7 +146,8 @@ npm run dev                       # http://localhost:3000
 | `main` | Kiadott verziók. Csak a `develop` merge-ével változik. |
 | `release` | Az éles oldal (Netlify Production branch). Kézzel nem módosítjuk, a verzió tag állítja. |
 
-1. **Fejlesztés:** ág a `develop`-ból, commit, Roland jóváhagyásával push és PR a `develop`-ba.
+1. **Fejlesztés:** `feature/<ág-neve>` (új funkció) vagy `bugfix/<ág-neve>` (javítás) ág a
+   `develop`-ból, commit, Roland jóváhagyásával push és PR a `develop`-ba.
    A Netlify minden PR-ról deploy previewt készít (`deploy-preview-<szám>--jucakozmetika.netlify.app`).
 2. **Kiadás** (csak ha Roland kéri):
    - PR a `develop` ágból a `main` ágba, majd merge.
@@ -110,11 +167,16 @@ npm run dev                       # http://localhost:3000
 
 **Kiadások:** v1.0.0 (2026-11-29), **v1.0.1** (2026-11-29, `main` aca0cf2: cookie hozzájárulás,
 18+ nyilatkozat, végleges adatkezelési tájékoztató, automatikus adattörlés). Azóta a `develop`
-ágba bekerült a fejlesztési terv (#11), ez még nincs kiadva.
+ágba bekerült a fejlesztési terv (#11) és a több kezelés egy foglalásban (#13), ezek még nincsenek
+kiadva.
 
 ## Fontos működési részletek
 
-- **Foglalás:** a `create_booking` SQL függvény ellenőriz minden szabályt (aktív kezelés,
+- **Több kezelés:** egy foglalásba 1–5 kezelés kerülhet (`MAX_TREATMENTS`), tételei a
+  `booking_items` táblában vannak a foglaláskori névvel, idővel és árral. A `bookings`
+  `treatment_name` és `price_huf` oszlopa összesítés (összefűzött nevek, árak összege), a
+  foglalás hossza a kezelések idejének összege. A sorrend a kezelések admin sorrendje.
+- **Foglalás:** a `create_booking(uuid[], …)` SQL függvény ellenőriz minden szabályt (aktív kezelés,
   előre jelzés, foglalási horizont, nyitvatartás, lépésköz, zárva tartó napok). A dupla foglalást
   az adatbázis `exclude using gist` megszorítása zárja ki (`pending` és `confirmed` foglalásokra).
 - **Megerősítés:** a vendég emailben linket kap (`/foglalas/<token>`, az adatbázisban csak a
@@ -147,14 +209,12 @@ npm run dev                       # http://localhost:3000
 
 A terv: [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) (PR #11, a `develop` ágban).
 
-1. **Több kezelés egy foglalásban:** `booking_items` tábla, összeadott időtartam és ár, a naptár
-   a teljes időtartammal számol.
+1. **Több kezelés egy foglalásban:** elkészült (PR #13), a terv javaslatai szerinti döntésekkel
+   (nincs szünet, admin sorrend, árak összege, legfeljebb 5 kezelés).
 2. **Admin által rögzített foglalás:** `created_by` oszlop, email és telefon nem kötelező, nincs
-   email, csak admin törölheti.
-
-A javasolt sorrend: előbb a több kezelés, utána az admin foglalás. **A nyitott kérdésekre Roland
-még nem válaszolt** (szabályok az adminnak, törlés vagy lemondás, szünet a kezelések között,
-kedvezmény, korlátok), ezért a kódolás előtt kérdezd meg őt.
+   email, csak admin törölheti. Ugyanazt a többes kezelésválasztót kapja. **A nyitott kérdésekre
+   Roland még nem válaszolt** (szabályok az adminnak, törlés vagy lemondás, módosítás, 18 év),
+   ezért a kódolás előtt kérdezd meg őt.
 
 További ötletek, amik még nem készültek el:
 - A README *Testreszabás* része még „minta szöveg”-ként említi az adatkezelési tájékoztatót, és a
