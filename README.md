@@ -12,8 +12,10 @@ Next.js (App Router) weboldal Neon Postgres adatbázissal, Auth.js admin bejelen
   max. 1600 px, kicsi: 640 px); egy fájl legfeljebb 4 MB (a böngésző a nagyobb fotókat előtte
   lekicsinyíti). A fájlok a **Netlify Blobs** tárban vannak, helyi fejlesztésnél a `.data/blobs/`
   mappában; az adatbázis `treatment_images` táblája tárolja a sorrendet, a borítót és az alt szöveget.
-- **Időpontfoglalás** (`/idopontfoglalas`): kezelés kiválasztása, heti nézet, a nap időpontjai
-  *szabad / foglalt / nem foglalható* jelöléssel. Kötelező adatok: név, email, telefonszám.
+- **Időpontfoglalás** (`/idopontfoglalas`): egy vagy több (legfeljebb 5) kezelés kiválasztása,
+  heti nézet, a nap időpontjai *szabad / foglalt / nem foglalható* jelöléssel. Több kezelésnél a
+  foglalás hossza a kezelések idejének összege, az ár az árak összege; a kezelések az adminban
+  beállított sorrendben követik egymást. Kötelező adatok: név, email, telefonszám.
 - **Megerősítés emailben:** foglaláskor a vendég egyedi linket kap. A foglalás a linken a
   „Foglalás megerősítése” gombbal válik véglegessé. Ha nem erősíti meg időben (alapból 60 perc),
   az időpont felszabadul.

@@ -1,9 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getActiveTreatment } from "@/lib/data";
+import { getActiveTreatmentsByIds } from "@/lib/data";
 import { getAvailability } from "@/lib/slots";
 import { isValidDateStr, todayLocal } from "@/lib/time";
+import { MAX_TREATMENTS } from "@/lib/validation";
 
-/** GET /api/idopontok?kezeles=<uuid>&tol=YYYY-MM-DD&napok=7 */
+/**
+ * GET /api/idopontok?kezeles=<uuid>[,<uuid>…]&tol=YYYY-MM-DD&napok=7
+ * Több kezelésnél az időpontok a kezelések idejének összegével számolódnak.
+ */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const today = todayLocal();
@@ -13,9 +17,14 @@ export async function GET(request: NextRequest) {
   if (!isValidDateStr(from)) return NextResponse.json({ error: "Hibás dátum." }, { status: 400 });
   if (from < today) from = today;
 
-  const treatment = await getActiveTreatment(params.get("kezeles") ?? "");
-  if (!treatment) return NextResponse.json({ error: "Ismeretlen kezelés." }, { status: 404 });
+  const ids = (params.get("kezeles") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (ids.length > MAX_TREATMENTS) {
+    return NextResponse.json({ error: "Túl sok kezelés." }, { status: 400 });
+  }
+  const treatments = await getActiveTreatmentsByIds(ids);
+  if (!treatments) return NextResponse.json({ error: "Ismeretlen kezelés." }, { status: 404 });
 
-  const availability = await getAvailability(treatment.duration_min, from, days);
+  const durationMin = treatments.reduce((sum, t) => sum + t.duration_min, 0);
+  const availability = await getAvailability(durationMin, from, days);
   return NextResponse.json({ from, days: availability }, { headers: { "Cache-Control": "no-store" } });
 }

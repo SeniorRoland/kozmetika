@@ -53,3 +53,14 @@ export type Booking = {
   /** Mikor nyilatkozott a vendég, hogy elmúlt 18 éves (korábbi foglalásoknál null). */
   adult_confirmed_at: string | null;
 };
+
+/** A foglalás egy kezelése, a foglalás idejében érvényes adatokkal. */
+export type BookingItem = {
+  id: string;
+  booking_id: string;
+  treatment_id: string | null;
+  treatment_name: string;
+  duration_min: number;
+  price_huf: number;
+  sort_order: number;
+};
