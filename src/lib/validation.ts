@@ -6,8 +6,15 @@ const phone = z
   .regex(/^\+?[0-9 ()\-/]{6,20}$/, "Adj meg egy érvényes telefonszámot.")
   .refine((v) => v.replace(/\D/g, "").length >= 8, "Adj meg egy érvényes telefonszámot.");
 
+/** Egy foglalásba legfeljebb ennyi kezelés választható (a create_booking is ellenőrzi). */
+export const MAX_TREATMENTS = 5;
+
 export const bookingSchema = z.object({
-  treatmentId: z.uuid("Válassz kezelést."),
+  treatmentIds: z
+    .array(z.uuid("Válassz kezelést."))
+    .min(1, "Válassz legalább egy kezelést.")
+    .max(MAX_TREATMENTS, `Egy foglalásba legfeljebb ${MAX_TREATMENTS} kezelés választható.`)
+    .refine((ids) => new Set(ids).size === ids.length, "Egy kezelést csak egyszer lehet kiválasztani."),
   startAt: z.iso.datetime({ message: "Válassz időpontot." }),
   name: z.string().trim().min(2, "Add meg a neved.").max(120),
   email: z.email("Adj meg egy érvényes email címet.").trim().max(254),

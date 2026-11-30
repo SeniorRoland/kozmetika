@@ -1,6 +1,6 @@
 # Fejlesztési terv: admin foglalás és több kezelés egy foglalásban
 
-*Állapot: terv, még nincs belőle kód. Készült: 2026. november 29., a `develop` ág (v1.0.1) alapján.*
+*Állapot: a 2. fejlesztés (több kezelés egy foglalásban, 1–3. lépés) elkészült, az 1. fejlesztés még terv. Készült: 2026. november 29., a `develop` ág (v1.0.1) alapján.*
 
 Két lehetséges fejlesztés:
 
@@ -112,6 +112,14 @@ Az ütközés kizárása (`bookings_no_overlap`) változatlanul működik, mert 
 - **Vendég foglalási oldala** (`/foglalas/[token]`) **és az admin adatlap:** a kezelések listája tételenként, időtartammal és árral, és a végösszeg.
 - **Admin foglalási lista:** a kezelés oszlopban az összefűzött nevek.
 - **Admin foglalás (1. fejlesztés):** ugyanaz a többes kezelésválasztó kerül bele.
+
+### Megvalósítás
+
+A `005_booking_items.sql` migráció és a hozzá tartozó kód a nyitott kérdéseknél leírt javaslatok
+szerint készült el: nincs szünet a kezelések között, a sorrend a kezelések admin felületen
+beállított sorrendje, a végösszeg az árak összege, egy foglalásba legfeljebb 5 kezelés kerülhet,
+nincsenek kizáró kezelések, és a vendég csak a teljes foglalást tudja lemondani. Ha valamelyik
+döntés másképp alakul, ezeket kell módosítani.
 
 ### Nyitott kérdések Rolandnak
 

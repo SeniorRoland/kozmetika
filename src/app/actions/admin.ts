@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn as authSignIn, signOut as authSignOut } from "@/auth";
 import { requireAdmin } from "@/lib/auth";
-import { logRejected, toMailData } from "@/lib/bookings";
+import { loadMailData, logRejected } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import { bookingCancelledEmail, sendEmail } from "@/lib/email";
 import { deleteStoredImage } from "@/lib/images";
@@ -47,7 +47,7 @@ export async function cancelBookingAsAdmin(formData: FormData) {
     returning *`;
 
   if (updated && notify) {
-    await Promise.allSettled([sendEmail(bookingCancelledEmail(toMailData(updated), true))]).then(logRejected);
+    await Promise.allSettled([sendEmail(bookingCancelledEmail(await loadMailData(updated), true))]).then(logRejected);
   }
   revalidatePath("/admin", "layout");
   redirect(`/admin/foglalasok/${id}`);

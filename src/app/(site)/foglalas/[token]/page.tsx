@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cancelBookingByCustomer, confirmBooking } from "@/app/actions/booking";
-import { canCancel, findBookingByToken, isPendingActive, isUpcoming } from "@/lib/bookings";
+import BookingItems from "@/components/BookingItems";
+import {
+  bookingDurationMin,
+  canCancel,
+  findBookingByToken,
+  getBookingItems,
+  isPendingActive,
+  isUpcoming,
+} from "@/lib/bookings";
 import { getSettings } from "@/lib/data";
-import { formatDateTime, formatPrice, formatShortDateTime } from "@/lib/format";
+import { formatDateTime, formatShortDateTime } from "@/lib/format";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,7 +34,7 @@ export default async function BookingTokenPage({ params, searchParams }: PagePro
     );
   }
 
-  const settings = await getSettings();
+  const [settings, items] = await Promise.all([getSettings(), getBookingItems(booking.id)]);
   const cancellable = canCancel(booking, settings.cancel_deadline_days);
   const pendingActive = isPendingActive(booking);
   const expired = booking.status === "expired" || (booking.status === "pending" && !pendingActive);
@@ -44,9 +52,16 @@ export default async function BookingTokenPage({ params, searchParams }: PagePro
   return (
     <Shell title={title}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-2xl bg-blush/60 p-5 text-sm">
-        <dt className="text-muted">Kezelés</dt><dd className="font-medium">{booking.treatment_name}</dd>
+        <dt className="text-muted">{items.length > 1 ? "Kezelések" : "Kezelés"}</dt>
+        <dd>
+          <BookingItems
+            items={items}
+            fallbackName={booking.treatment_name}
+            totalMin={bookingDurationMin(booking)}
+            totalHuf={booking.price_huf}
+          />
+        </dd>
         <dt className="text-muted">Időpont</dt><dd className="font-medium">{formatDateTime(booking.start_at)}</dd>
-        <dt className="text-muted">Ár</dt><dd>{formatPrice(booking.price_huf)}</dd>
         <dt className="text-muted">Név</dt><dd>{booking.customer_name}</dd>
       </dl>
 

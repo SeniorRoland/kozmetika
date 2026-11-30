@@ -18,6 +18,18 @@ export async function getActiveTreatment(id: string): Promise<Treatment | null> 
   return t ?? null;
 }
 
+/**
+ * A megadott aktív kezelések a beállított sorrendjükben. Null, ha valamelyik azonosító
+ * hibás, ismétlődik, vagy nem aktív kezeléshez tartozik.
+ */
+export async function getActiveTreatmentsByIds(ids: string[]): Promise<Treatment[] | null> {
+  if (ids.length === 0 || new Set(ids).size !== ids.length) return null;
+  if (!ids.every((id) => /^[0-9a-f-]{36}$/i.test(id))) return null;
+  const list = await db()<Treatment[]>`
+    select * from treatments where id = any(${ids}::uuid[]) and active order by sort_order, name`;
+  return list.length === ids.length ? list : null;
+}
+
 export function groupByCategory(treatments: Treatment[]): [string, Treatment[]][] {
   const map = new Map<string, Treatment[]>();
   for (const t of treatments) {

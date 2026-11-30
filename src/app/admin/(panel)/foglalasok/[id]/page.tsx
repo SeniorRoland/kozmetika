@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cancelBookingAsAdmin } from "@/app/actions/admin";
+import BookingItems from "@/components/BookingItems";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/auth";
-import { findBookingById } from "@/lib/bookings";
-import { formatDateTime, formatDuration, formatPrice, formatShortDateTime } from "@/lib/format";
+import { bookingDurationMin, findBookingById, getBookingItems } from "@/lib/bookings";
+import { formatDateTime, formatDuration, formatShortDateTime, formatTime } from "@/lib/format";
 
 export default async function AdminBookingDetail({ params }: PageProps<"/admin/foglalasok/[id]">) {
   const { id } = await params;
@@ -13,15 +14,18 @@ export default async function AdminBookingDetail({ params }: PageProps<"/admin/f
   const b = await findBookingById(id);
   if (!b) notFound();
 
-  const duration = Math.round((new Date(b.end_at).getTime() - new Date(b.start_at).getTime()) / 60000);
+  const items = await getBookingItems(b.id);
+  const duration = bookingDurationMin(b);
   const active = b.status === "confirmed" || b.status === "pending";
 
   const rows: [string, React.ReactNode][] = [
     ["Állapot", <StatusBadge key="s" status={b.status} />],
-    ["Kezelés", b.treatment_name],
+    [
+      items.length > 1 ? "Kezelések" : "Kezelés",
+      <BookingItems key="k" items={items} fallbackName={b.treatment_name} totalMin={duration} totalHuf={b.price_huf} />,
+    ],
     ["Időpont", <span key="t">{formatDateTime(b.start_at)}</span>],
-    ["Időtartam", formatDuration(duration)],
-    ["Ár", formatPrice(b.price_huf)],
+    ["Időtartam", `${formatDuration(duration)} (${formatTime(b.start_at)}–${formatTime(b.end_at)})`],
     ["Név", b.customer_name],
     ["Email", <a key="e" className="link" href={`mailto:${b.email}`}>{b.email}</a>],
     ["Telefon", <a key="p" className="link" href={`tel:${b.phone}`}>{b.phone}</a>],
