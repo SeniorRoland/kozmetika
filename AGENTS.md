@@ -10,6 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Ágak és kiadás
 
-Új fejlesztés mindig a `develop` ágból indul, és a PR is a `develop` ágba megy. Kiadás: `develop`
+Új fejlesztés mindig a `develop` ágból indul, és a PR is a `develop` ágba megy. Új funkció:
+`feature/<ág-neve>`, a `develop` ágon már meglévő funkció javítása: `bugfix/<ág-neve>`. Kiadás: `develop`
 merge a `main` ágba, majd `v*` tag a mainen (a `release` ágat a GitHub Action állítja, kézzel ne
 módosítsd). Részletek: README, *Fejlesztési folyamat*.
