@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminBadge from "@/components/admin/AdminBadge";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -53,7 +54,10 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-serif text-4xl">Foglalások</h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="font-serif text-4xl">Foglalások</h1>
+          <Link href="/admin/foglalasok/uj" className="btn-primary !py-2">+ Új foglalás</Link>
+        </div>
         <form className="flex gap-2">
           <input type="hidden" name="nezet" value={view} />
           <input name="q" defaultValue={q} placeholder="Keresés név, email, telefon" className="input !py-2 w-64" />
@@ -91,10 +95,14 @@ export default async function AdminBookingsPage({ searchParams }: PageProps<"/ad
                       <td>{b.treatment_name}<div className="text-xs text-muted">{formatPrice(b.price_huf)}</div></td>
                       <td>{b.customer_name}{b.note && <div className="text-xs text-muted line-clamp-1">„{b.note}”</div>}</td>
                       <td className="text-xs">
-                        <a className="link" href={`tel:${b.phone}`}>{b.phone}</a><br />
-                        <a className="link" href={`mailto:${b.email}`}>{b.email}</a>
+                        {b.phone ? <a className="link" href={`tel:${b.phone}`}>{b.phone}</a> : <span className="text-muted">nincs telefon</span>}
+                        <br />
+                        {b.email ? <a className="link" href={`mailto:${b.email}`}>{b.email}</a> : <span className="text-muted">nincs email</span>}
                       </td>
-                      <td><StatusBadge status={b.status} /></td>
+                      <td>
+                        <StatusBadge status={b.status} />
+                        {b.created_by === "admin" && <div className="mt-1"><AdminBadge /></div>}
+                      </td>
                       <td><Link href={`/admin/foglalasok/${b.id}`} className="link text-xs">Részletek</Link></td>
                     </tr>
                   ))}

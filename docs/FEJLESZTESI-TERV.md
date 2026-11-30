@@ -1,6 +1,6 @@
 # Fejlesztési terv: admin foglalás és több kezelés egy foglalásban
 
-*Állapot: a 2. fejlesztés (több kezelés egy foglalásban, 1–3. lépés) elkészült, az 1. fejlesztés még terv. Készült: 2026. november 29., a `develop` ág (v1.0.1) alapján.*
+*Állapot: mindkét fejlesztés elkészült (2.: PR #13; 1.: `006_admin_bookings.sql`). Az adatkezelési tájékoztató kiegészítése (6. lépés) Roland szövegére vár. Készült: 2026. november 29., a `develop` ág (v1.0.1) alapján.*
 
 Két lehetséges fejlesztés:
 
@@ -50,7 +50,19 @@ Az ütközés kizárása (`bookings_no_overlap`) változatlanul működik, mert 
 - **Automatikus törlés:** a 6 hónapos törlés ezekre a foglalásokra is vonatkozik, ehhez nem kell változtatni.
 - **Adatkezelési tájékoztató:** a 2.1. pont most csak az online foglalást írja le. A telefonon vagy személyesen kért, admin által rögzített foglalásokról egy mondattal érdemes kiegészíteni, mert ezekben is kezelünk nevet, és esetleg telefonszámot is.
 
-### Nyitott kérdések Rolandnak
+### Roland döntései (2026. november 30.)
+
+1. **Szabályok:** az előre jelzés és a foglalási horizont nem vonatkozik az adminra (múltbeli
+   időpont nem lehet). A nyitvatartás, a lépésköz és a zárva tartó nap igen, de a „Mégis rögzítem”
+   jelöléssel felülbírálható.
+2. **Ütközés:** tilos, ez szigorú marad.
+3. **Törlés:** lemondás, mint eddig, és mellette külön „Végleges törlés” gomb.
+4. **Módosítás:** nem kell, törlés és újrarögzítés.
+5. **18 év:** az admin űrlapon kötelező „a vendég elmúlt 18 éves” jelölőnégyzet
+   (`adult_confirmed_at` kitöltődik).
+6. **Online foglalás:** továbbra is a vendég (a linkjével) és az admin mondhatja le.
+
+### Nyitott kérdések Rolandnak (lezárva, a döntéseket lásd fent)
 
 1. **Szabályok az adminnak:** az admin is csak a nyilvános szabályok szerint foglalhasson, vagy ezek közül lehessen eltérni?
    - A szabályok: legalább X órával előre, legfeljebb Y nappal előre, csak nyitvatartási időben, csak a lépésköz szerinti időpontokra (például :00, :30).

@@ -62,10 +62,11 @@ src/app/api/idopontok/   szabad időpontok JSON-ben (?kezeles=<uuid>[,<uuid>…]
 src/app/kepek/           képek kiszolgálása a Blobs tárból (/kepek/<kulcs>)
 src/lib/                 db.ts, data.ts, slots.ts (időpontszámítás), bookings.ts, email.ts,
                          validation.ts (zod), consent.ts (cookie), site.ts (szalon adatai), env.ts
-src/components/          BookingWizard (foglalási űrlap), consent/ (cookie ablak), admin/
+src/components/          BookingWizard (foglalási űrlap), TreatmentPicker (kezelésválasztó),
+                         consent/ (cookie ablak), admin/ (AdminBookingForm: admin foglalás)
 src/content/             adatkezelesi-tajekoztato.md (az /adatvedelem oldal szövege)
 db/migrations/           001_init, 002_treatment_images, 003_adult_confirmation, 004_adatmegorzes,
-                         005_booking_items
+                         005_booking_items, 006_admin_bookings
 netlify/functions/       adattorles.mts (napi ütemezett törlés)
 .github/workflows/       eles-tagre.yml (élesítés tagre)
 docs/                    TELEPITES-NETLIFY.md, FEJLESZTESI-TERV.md
@@ -190,6 +191,13 @@ kiadva.
   időpontokat szabadnak, foglaltnak vagy nem foglalhatónak.
 - **Gyorsítótár:** a `(site)` layout `revalidate = 3600` (ISR). Admin mentés után
   `revalidatePath("/", "layout")` frissít. `cacheComponents: false`.
+- **Admin foglalás:** `/admin/foglalasok/uj`, `createBookingAsAdmin` → `create_booking_admin`.
+  `bookings.created_by = 'admin'`, azonnal `confirmed`, nincs token és lejárat, email és telefon
+  nem kötelező, és semmilyen email nem megy ki róla (lemondáskor sem). Az előre jelzés és a
+  horizont nem vonatkozik rá, a nyitvatartás, a lépésköz és a zárva tartó nap a `force`
+  („Mégis rögzítem”) jelöléssel kihagyható; ütközés nem lehet. A közös szabályellenőrzés a
+  `check_booking` SQL függvényben van. Az időpont API `&admin=1`-gyel (csak bejelentkezve) a
+  lazább szabályokkal számol. Végleges törlés: `deleteBookingAsAdmin`, csak admin foglalásra.
 - **Admin védelem:** nincs middleware/proxy; minden admin oldal és akció `requireAdmin()`-t hív.
 - **Cookie:** a `cookie_hozzajarulas` cookie tárolja a döntést (`src/lib/consent.ts`,
   `CONSENT_VERSION`). Jelenleg csak szükséges cookie-k vannak; új szkriptet `ConsentGate`-tel
@@ -211,10 +219,9 @@ A terv: [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) (PR #11, a `develop
 
 1. **Több kezelés egy foglalásban:** elkészült (PR #13), a terv javaslatai szerinti döntésekkel
    (nincs szünet, admin sorrend, árak összege, legfeljebb 5 kezelés).
-2. **Admin által rögzített foglalás:** `created_by` oszlop, email és telefon nem kötelező, nincs
-   email, csak admin törölheti. Ugyanazt a többes kezelésválasztót kapja. **A nyitott kérdésekre
-   Roland még nem válaszolt** (szabályok az adminnak, törlés vagy lemondás, módosítás, 18 év),
-   ezért a kódolás előtt kérdezd meg őt.
+2. **Admin által rögzített foglalás:** elkészült (`feature/admin-foglalas`), Roland döntései
+   szerint (lásd a tervben): lazább szabályok „Mégis rögzítem” felülbírálással, lemondás és
+   végleges törlés, nincs módosítás, kötelező 18 év jelölés.
 
 További ötletek, amik még nem készültek el:
 - A README *Testreszabás* része még „minta szöveg”-ként említi az adatkezelési tájékoztatót, és a
