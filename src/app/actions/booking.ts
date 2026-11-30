@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { bookingError } from "@/lib/booking-errors";
 import { canCancel, findBookingByToken, loadMailData, logRejected } from "@/lib/bookings";
 import { getSettings } from "@/lib/data";
 import { db } from "@/lib/db";
@@ -19,17 +20,6 @@ import { bookingSchema, firstError } from "@/lib/validation";
 export type CreateBookingResult =
   | { ok: true; email: string; expiryMin: number }
   | { ok: false; error: string; slotTaken?: boolean };
-
-const DB_ERRORS: Record<string, string> = {
-  SLOT_TAKEN: "Ezt az időpontot közben valaki lefoglalta. Kérjük, válassz másikat.",
-  TOO_SOON: "Ez az időpont már túl közel van, kérjük, válassz későbbit.",
-  TOO_FAR: "Ilyen messzire előre még nem lehet foglalni.",
-  OUTSIDE_OPENING_HOURS: "Ez az időpont nyitvatartási időn kívül esik.",
-  INVALID_SLOT: "Érvénytelen időpont.",
-  CLOSED_DAY: "Ezen a napon zárva vagyunk.",
-  TREATMENT_NOT_FOUND: "A kiválasztott kezelések egyike már nem foglalható. Kérjük, frissítsd az oldalt.",
-  INVALID_TREATMENTS: "Hibás kezelésválasztás.",
-};
 
 export async function createBooking(input: unknown): Promise<CreateBookingResult> {
   const parsed = bookingSchema.safeParse(input);
@@ -51,14 +41,9 @@ export async function createBooking(input: unknown): Promise<CreateBookingResult
       return b;
     });
   } catch (e) {
-    const message = e instanceof Error ? e.message : "";
-    const code = Object.keys(DB_ERRORS).find((k) => message.includes(k));
-    if (!code) console.error("create_booking hiba", e);
-    return {
-      ok: false,
-      error: code ? DB_ERRORS[code] : "Nem sikerült a foglalás, kérjük, próbáld újra.",
-      slotTaken: code === "SLOT_TAKEN",
-    };
+    const err = bookingError(e);
+    if (!err.code) console.error("create_booking hiba", e);
+    return { ok: false, error: err.message, slotTaken: err.code === "SLOT_TAKEN" };
   }
 
   const settings = await getSettings();

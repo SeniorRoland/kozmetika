@@ -26,6 +26,11 @@ Next.js (App Router) weboldal Neon Postgres adatbázissal, Auth.js admin bejelen
 - **Admin felület** (`/admin`, email + jelszó, Auth.js): foglalások listája (közelgő, mai, korábbi, lemondott, keresés),
   részletes adatlap, lemondás értesítő emaillel; kezelések és árak szerkesztése; foglalási
   szabályok, nyitvatartás, zárva tartó napok.
+- **Admin által rögzített foglalás** (`/admin/foglalasok/uj`): telefonos vagy személyes
+  bejelentkezés rögzítése. Azonnal megerősített, nincs vendég link és nem megy ki email; az email
+  és a telefonszám nem kötelező. Az előre jelzés és a foglalási horizont nem vonatkozik rá, a
+  nyitvatartás, a lépésköz és a zárva tartó nap a „Mégis rögzítem” jelöléssel felülbírálható; az
+  ütközés tiltott. Csak az admin tudja lemondani vagy véglegesen törölni.
 - **Kapcsolat űrlap:** SMTP-n keresztül emailt küld a kozmetikusnak, a válasz közvetlenül a
   feladónak megy.
 - **Értesítések:** a kozmetikus emailt kap minden megerősített és lemondott foglalásról.

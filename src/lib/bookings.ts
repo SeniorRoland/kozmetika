@@ -40,8 +40,8 @@ export function isPendingActive(b: Booking, now = Date.now()): boolean {
 export function toMailData(b: Booking, items: BookingItem[] = []): BookingMailData {
   return {
     customerName: b.customer_name,
-    email: b.email,
-    phone: b.phone,
+    email: b.email ?? "",
+    phone: b.phone ?? "",
     note: b.note,
     treatmentName: b.treatment_name,
     priceHuf: b.price_huf,
