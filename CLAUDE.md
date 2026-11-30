@@ -168,8 +168,9 @@ a `develop` ágba.
 
 **Kiadások:** v1.0.0 (2026-11-29), **v1.0.1** (2026-11-29, `main` aca0cf2: cookie hozzájárulás,
 18+ nyilatkozat, végleges adatkezelési tájékoztató, automatikus adattörlés). Azóta a `develop`
-ágba bekerült a fejlesztési terv (#11) és a több kezelés egy foglalásban (#13), ezek még nincsenek
-kiadva.
+ágba bekerült a fejlesztési terv (#11), a több kezelés egy foglalásban (#13), az admin által
+rögzített foglalás (#15) és a tájékoztató 2.1. pontjának kiegészítése (telefonon vagy személyesen
+kért időpont), ezek még nincsenek kiadva.
 
 ## Fontos működési részletek
 
@@ -219,7 +220,7 @@ A terv: [docs/FEJLESZTESI-TERV.md](docs/FEJLESZTESI-TERV.md) (PR #11, a `develop
 
 1. **Több kezelés egy foglalásban:** elkészült (PR #13), a terv javaslatai szerinti döntésekkel
    (nincs szünet, admin sorrend, árak összege, legfeljebb 5 kezelés).
-2. **Admin által rögzített foglalás:** elkészült (`feature/admin-foglalas`), Roland döntései
+2. **Admin által rögzített foglalás:** elkészült (PR #15), Roland döntései
    szerint (lásd a tervben): lazább szabályok „Mégis rögzítem” felülbírálással, lemondás és
    végleges törlés, nincs módosítás, kötelező 18 év jelölés.
 
@@ -227,4 +228,3 @@ További ötletek, amik még nem készültek el:
 - A README *Testreszabás* része még „minta szöveg”-ként említi az adatkezelési tájékoztatót, és a
   *Élesítés Netlifyn* rész a `main` ágat nevezi élesnek. Ezt a `release` ágas működéshez kell
   igazítani.
-- Admin foglalás esetén a tájékoztató 2.1. pontját ki kell egészíteni (Roland szövege).

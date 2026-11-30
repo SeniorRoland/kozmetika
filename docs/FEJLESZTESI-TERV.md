@@ -1,6 +1,6 @@
 # Fejlesztési terv: admin foglalás és több kezelés egy foglalásban
 
-*Állapot: mindkét fejlesztés elkészült (2.: PR #13; 1.: `006_admin_bookings.sql`). Az adatkezelési tájékoztató kiegészítése (6. lépés) Roland szövegére vár. Készült: 2026. november 29., a `develop` ág (v1.0.1) alapján.*
+*Állapot: mindkét fejlesztés elkészült (2.: PR #13; 1.: PR #15), és az adatkezelési tájékoztató 2.1. pontja is kiegészült (6. lépés, Roland által jóváhagyott szöveg). Készült: 2026. november 29., a `develop` ág (v1.0.1) alapján.*
 
 Két lehetséges fejlesztés:
 
