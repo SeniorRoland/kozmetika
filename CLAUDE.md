@@ -61,9 +61,9 @@ src/app/actions/         szerver akciók: booking.ts, admin.ts, contact.ts, imag
 src/app/api/idopontok/   szabad időpontok JSON-ben (?kezeles=<uuid>[,<uuid>…]&tol=YYYY-MM-DD&napok=7)
 src/app/kepek/           képek kiszolgálása a Blobs tárból (/kepek/<kulcs>)
 src/lib/                 db.ts, data.ts, slots.ts (időpontszámítás), bookings.ts, email.ts,
-                         validation.ts (zod), consent.ts (cookie), site.ts (szalon adatai), env.ts
+                         validation.ts (zod), site.ts (szalon adatai), env.ts
 src/components/          BookingWizard (foglalási űrlap), TreatmentPicker (kezelésválasztó),
-                         consent/ (cookie ablak), admin/ (AdminBookingForm: admin foglalás)
+                         admin/ (AdminBookingForm: admin foglalás)
 src/content/             adatkezelesi-tajekoztato.md (az /adatvedelem oldal szövege)
 db/migrations/           001_init, 002_treatment_images, 003_adult_confirmation, 004_adatmegorzes,
                          005_booking_items, 006_admin_bookings
@@ -205,9 +205,10 @@ ne váljon szét. A v1.0.1 még squash merge-gel ment be.
   `check_booking` SQL függvényben van. Az időpont API `&admin=1`-gyel (csak bejelentkezve) a
   lazább szabályokkal számol. Végleges törlés: `deleteBookingAsAdmin`, csak admin foglalásra.
 - **Admin védelem:** nincs middleware/proxy; minden admin oldal és akció `requireAdmin()`-t hív.
-- **Cookie:** a `cookie_hozzajarulas` cookie tárolja a döntést (`src/lib/consent.ts`,
-  `CONSENT_VERSION`). Jelenleg csak szükséges cookie-k vannak; új szkriptet `ConsentGate`-tel
-  tegyél be, és a tájékoztatót is frissítsd.
+- **Cookie:** csak szükséges cookie-k vannak, ezért nincs cookie ablak (Roland döntése,
+  2026-11-30; a tájékoztató 4. pontja szerint). Hozzájárulást igénylő szkriptet (analitika,
+  pixel) csak Roland kérésére tegyél be: előbb a v1.1.0-ban még meglévő consent kódot kell
+  visszahozni (`src/lib/consent.ts`, `src/components/consent/`), és a tájékoztatót módosítani.
 - **Adatkezelési tájékoztató:** `src/content/adatkezelesi-tajekoztato.md`, a `marked` csomag
   alakítja HTML-lé (a `next.config.ts` turbopack szabálya a `.md` fájlt szövegként importálja). A
   szöveget Roland adja; változtatás nélkül kell beépíteni, eltérést (pl. telefonszám) jelezni.
