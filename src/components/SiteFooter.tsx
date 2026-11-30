@@ -1,5 +1,4 @@
 import Link from "next/link";
-import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
 import { site } from "@/lib/site";
 import { WEEKDAYS } from "@/lib/format";
 import type { OpeningHour } from "@/lib/types";
@@ -27,7 +26,6 @@ export default function SiteFooter({ hours }: { hours: OpeningHour[] }) {
         <div className="container-page flex flex-wrap justify-between gap-2 py-5 text-xs text-stone-400">
           <span>© {new Date().getFullYear()} {site.name}</span>
           <span className="flex gap-4">
-            <CookieSettingsLink className="hover:text-white" />
             <Link href="/adatvedelem" className="hover:text-white">Adatkezelési tájékoztató</Link>
           </span>
         </div>

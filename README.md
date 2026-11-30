@@ -118,21 +118,16 @@ pusholás önmagában nem élesít. Beállítás lépésről lépésre, a domain
    A tag hatására a `release` ág a tagelt commitra áll, és a Netlify élesít (lásd
    [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md), 7. lépés).
 
-## Cookie hozzájárulás
+## Cookie-k
 
-Az oldal első megnyitásakor cookie ablak jelenik meg (*Mindet elfogadom / Csak a szükségesek /
-Beállítások*). A döntést a `cookie_hozzajarulas` cookie tárolja 6 hónapig, a láblécben a
-*Cookie beállítások* linkkel bármikor módosítható. Új, hozzájárulást igénylő szkriptet (pl.
-analitika) így tegyél be, és vedd fel az adatkezelési tájékoztató cookie táblázatába:
+Az oldal csak a működéséhez szükséges cookie-kat használja (pl. az admin belépés), statisztikai
+vagy marketing cookie, követőkód nincs. Ezekhez nem kell hozzájárulás, ezért nincs cookie ablak
+(az adatkezelési tájékoztató 4. pontja is ezt írja).
 
-```tsx
-<ConsentGate category="statistics">
-  <Script src="https://plausible.io/js/script.js" data-domain="jucakozmetika.hu" />
-</ConsentGate>
-```
-
-Ha a cookie-k köre lényegesen változik, emeld a `CONSENT_VERSION` értékét (`src/lib/consent.ts`),
-és mindenkit újra megkérdez az oldal.
+Ha később hozzájárulást igénylő szkript kerülne az oldalra (pl. analitika), előbb cookie ablak
+kell. A v1.1.0-ig volt egy kész megoldás (`src/lib/consent.ts`, `src/components/consent/`,
+`ConsentGate`), ez a git történetből visszahozható (`git checkout v1.1.0 -- src/lib/consent.ts
+src/components/consent`). Ilyenkor az adatkezelési tájékoztatót is módosítani kell.
 
 ## Adatmegőrzés
 
