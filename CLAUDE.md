@@ -166,11 +166,16 @@ a `develop` ágba.
      legyen, és egyszer fusson le hibátlanul.
 3. **Visszaállás:** új tag egy korábbi `main` commitra, és a `release` arra áll vissza.
 
-**Kiadások:** v1.0.0 (2026-11-29), **v1.0.1** (2026-11-29, `main` aca0cf2: cookie hozzájárulás,
-18+ nyilatkozat, végleges adatkezelési tájékoztató, automatikus adattörlés). Azóta a `develop`
-ágba bekerült a fejlesztési terv (#11), a több kezelés egy foglalásban (#13), az admin által
-rögzített foglalás (#15) és a tájékoztató 2.1. pontjának kiegészítése (telefonon vagy személyesen
-kért időpont), ezek még nincsenek kiadva.
+**Kiadások:**
+- v1.0.0 (2026-11-29).
+- v1.0.1 (2026-11-29, `main` aca0cf2): cookie hozzájárulás, 18+ nyilatkozat, végleges
+  adatkezelési tájékoztató, automatikus adattörlés.
+- **v1.1.0** (2026-11-30, `main` 0b5f039, PR #18): több kezelés egy foglalásban (#13), admin által
+  rögzített foglalás (#15), tájékoztató 2.1. pont (#16), dokumentáció (#11, #12, #14, #17).
+  Migrációk: `005_booking_items`, `006_admin_bookings`.
+
+A kiadási PR-t (`develop` → `main`) **merge committal** (nem squash) kell bevinni, hogy a két ág
+ne váljon szét. A v1.0.1 még squash merge-gel ment be.
 
 ## Fontos működési részletek
 
