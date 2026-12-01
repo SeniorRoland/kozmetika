@@ -35,6 +35,9 @@ döntés, kiadás, szabály), ezt a fájlt is frissítsd ugyanabban a PR-ban.
    (pl. `feature/adatok-automatikus-torlese`). Commit üzenet: magyar,
    felszólító vagy főnévi összefoglaló az első sorban (pl. „Foglalás csak 18 év felett: kötelező
    nyilatkozat”).
+7. **A kommunikáció kizárólag magyar.** Minden üzenet Rolandnak magyarul szól: válasz,
+   összefoglaló, kérdés, a munka közbeni rövid tájékoztatás és a gombok felirata is. Akkor is,
+   ha egy eszköz, hibaüzenet vagy rendszerüzenet angolul érkezik (Roland kérése, 2026-12-01).
 
 ## Technológia
 
