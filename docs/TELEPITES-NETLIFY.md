@@ -3,8 +3,10 @@
 Az oldal a **Netlifyn** fut, az adatbázis a **Neonnál** van, a leveleket **SMTP**-n küldi
 (pl. a Rackhost email fiókból), a domain a **Rackhostnál** marad.
 
-**Hogyan működik:** a Netlify figyeli a GitHub repositoryt. Pusholás után lefuttatja az
-adatbázis migrációt (`npm run db:migrate`), lefordítja az oldalt, és kiteszi. Élesbe viszont
+**Hogyan működik:** a Netlify figyeli a GitHub repository `main` és `release` ágát. Ezekre
+pusholás után lefuttatja az adatbázis migrációt (`npm run db:migrate`), lefordítja az oldalt, és
+kiteszi. A `develop` ág és a pull requestek nem kapnak Netlify deployt (költségtakarékosság), a
+fejlesztés helyben folyik. Élesbe viszont
 csak akkor kerül új verzió, ha a main ágon egy commitra `v` kezdetű taget teszel (pl. `v1.0`):
 ekkor egy GitHub Action a `release` ágat erre a commitra állítja, és a Netlify a `release`
 ágat élesíti. Lásd a [7. lépést](#7-élesítés-tagre).
@@ -14,8 +16,8 @@ Szerver nincs, amit karban kellene tartani, a HTTPS tanúsítványt is a Netlify
 | --- | --- | --- | --- |
 | `release` (a `v*` tag állítja) | Production | `production` branch | https://jucakozmetika.hu |
 | `main` (kiadott verziók) | Branch deploy | `develop` branch | https://main--&lt;oldalnév&gt;.netlify.app |
-| `develop` (fejlesztés) | Branch deploy | `develop` branch | https://develop--&lt;oldalnév&gt;.netlify.app |
-| pull request a `develop` vagy `main` ágba | Deploy Preview | `develop` branch | https://deploy-preview-N--&lt;oldalnév&gt;.netlify.app |
+| `develop` (fejlesztés) | nincs deploy | (helyben: `develop` branch) | http://localhost:3000 |
+| pull request | nincs deploy | | |
 
 Így a fejlesztés alatt álló változatok soha nem nyúlnak az éles foglalásokhoz.
 
@@ -54,11 +56,11 @@ A példákban a domain `jucakozmetika.hu`. Cseréld a sajátodra.
 A titkos értékeknél pipáld be a **Contains secret values** opciót. A `DATABASE_URL`-nél válaszd a
 **Different value for each deploy context** lehetőséget:
 
-| Változó | Production | Deploy Previews és Branch deploys |
+| Változó | Production | Branch deploys (`main`) |
 | --- | --- | --- |
 | `DATABASE_URL` | a Neon `production` ág pooled címe | a Neon `develop` ág pooled címe |
 | `AUTH_SECRET` | véletlen szöveg | (lehet ugyanaz vagy másik) |
-| `NEXT_PUBLIC_SITE_URL` | `https://jucakozmetika.hu` | (hagyd üresen, a Netlify magától az előnézeti címet adja) |
+| `NEXT_PUBLIC_SITE_URL` | `https://jucakozmetika.hu` | (hagyd üresen, a Netlify magától a `main--…` címet adja) |
 | `SMTP_HOST` | az email szolgáltató SMTP szervere | ugyanaz |
 | `SMTP_PORT` | `587` (vagy `465`) | ugyanaz |
 | `SMTP_USER` | pl. `foglalas@jucakozmetika.hu` | ugyanaz |
@@ -85,10 +87,10 @@ Változó módosítása után új deploy kell: **Deploys > Trigger deploy > Depl
 
 - Production branch: `release` (a GitHub ág, ezt a tag állítja, lásd 7. lépés; az éles oldal a
   Neon `production` ágát használja)
-- Branch deploys: **Let me add individual branches** > `develop` és `main`
-  (mindkettő a Neon `develop` adatbázisát használja, mert nem éles kontextus)
-- Deploy Previews: **Any pull request against your production branch / branch deploy branches**
-  (így a `develop` és a `main` ágba nyitott PR-okról is készül előnézet)
+- Branch deploys: **Let me add individual branches** > csak `main`
+  (a Neon `develop` adatbázisát használja, mert nem éles kontextus)
+- Deploy Previews: **Don't deploy pull requests** (a PR-ok nem kapnak előnézetet; a változást
+  helyben, `npm run dev`-vel kell kipróbálni)
 
 ## 5. Domain beállítása (Rackhost DNS)
 
@@ -145,9 +147,8 @@ pusholás csak a `main--<oldalnév>.netlify.app` címen lévő tesztváltozatot 
    `git checkout main && git pull && git tag v1.0 && git push origin v1.0`.
    A GitHub **Actions** fülén az *Élesítés tagre* futásnak zöldnek kell lennie.
 2. Netlify: **Project configuration > Build & deploy > Continuous deployment > Branches and
-   deploy contexts > Configure**: Production branch: `release`; Branch deploys: `develop` és
-   `main`; Deploy Previews: *Any pull request against your production branch / branch deploy
-   branches* (lásd 4. lépés).
+   deploy contexts > Configure**: Production branch: `release`; Branch deploys: csak `main`;
+   Deploy Previews: *Don't deploy pull requests* (lásd 4. lépés).
 3. A környezeti változókat nem kell módosítani: a Production kontextus változói (Neon
    `production`) mostantól a `release` ágra vonatkoznak.
 
@@ -190,7 +191,8 @@ letöltés nem a Netlify forgalmát terheli. Egyszeri beállítás:
 - **Kezelésképek:** az új képek a saját képtárhelyre kerülnek FTP-n (lásd 8. lépés), a korábbiak a
   Netlify Blobs tárban maradnak (`kezeles-kepek` nevű store, Netlify felületén: **Project
   configuration > Blobs**). A képek listáját az adatbázis tárolja, így a develop adatbázisban
-  feltöltött kép az élesen nem jelenik meg; az éles és a develop képeit a saját oldalukon töltsd fel.
+  (helyben vagy a `main` branch deployon) feltöltött kép az élesen nem jelenik meg; az éles és a
+  teszt képeit a saját oldalukon töltsd fel.
 - **Ingyenes keret:** egy kis szalon forgalma bőven belefér a Netlify és a Neon ingyenes csomagjába.
 - **Levelek:** ha nem érkeznek meg, nézd meg a Functions naplót (`Email küldési hiba`), és
   ellenőrizd az SMTP adatokat. A spam mappába kerülés ellen a domainhez az SPF és DKIM

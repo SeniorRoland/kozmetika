@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Az emailekben lévő linkek címe. Netlifyn az előnézeti (preview, develop) buildek a saját
+// Az emailekben lévő linkek címe. Netlifyn a nem éles buildek (a main branch deploy) a saját
 // címüket kapják, az éles build a NEXT_PUBLIC_SITE_URL-t (vagy a Netlify fő domainjét).
 const siteUrl =
   process.env.CONTEXT && process.env.CONTEXT !== "production"
