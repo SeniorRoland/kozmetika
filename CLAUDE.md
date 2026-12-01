@@ -173,6 +173,8 @@ a `develop` ágba.
 - **v1.1.0** (2026-11-30, `main` 0b5f039, PR #18): több kezelés egy foglalásban (#13), admin által
   rögzített foglalás (#15), tájékoztató 2.1. pont (#16), dokumentáció (#11, #12, #14, #17).
   Migrációk: `005_booking_items`, `006_admin_bookings`.
+- **v1.1.1** (2026-12-01, `main` a6ce71a, PR #21): cookie ablak elhagyása, mert csak szükséges
+  cookie-k vannak (#20); CLAUDE.md frissítése (#19). Nincs új migráció.
 
 A kiadási PR-t (`develop` → `main`) **merge committal** (nem squash) kell bevinni, hogy a két ág
 ne váljon szét. A v1.0.1 még squash merge-gel ment be.
