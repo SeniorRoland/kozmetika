@@ -9,10 +9,12 @@
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "db:seed": "node --env-file-if-exists=.env.local scripts/migrate.mjs --seed",
-    "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.mjs"
+    "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.mjs",
+    "kepek:ellenorzes": "node --env-file-if-exists=.env.local scripts/kepek-ellenorzes.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
+    "basic-ftp": "^6.2.6",
     "bcryptjs": "^3.0.3",
     "marked": "^18.3.0",
     "next": "16.4.6",
