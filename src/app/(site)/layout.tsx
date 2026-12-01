@@ -1,6 +1,5 @@
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import CookieConsent from "@/components/consent/CookieConsent";
 import { getOpeningHours } from "@/lib/data";
 
 // A tartalmi oldalak (főoldal, kezelések, árlista, kapcsolat) gyorsítótárból jönnek. Az admin
@@ -15,7 +14,6 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter hours={hours} />
-      <CookieConsent />
     </>
   );
 }
