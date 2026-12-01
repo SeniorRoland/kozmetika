@@ -10,7 +10,7 @@ import { bookingError } from "@/lib/booking-errors";
 import { loadMailData, logRejected } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import { bookingCancelledEmail, sendEmail } from "@/lib/email";
-import { deleteStoredImage } from "@/lib/images";
+import { deleteStoredImage, type TreatmentImage } from "@/lib/images";
 import { timeToMinutes, zonedToUtc } from "@/lib/time";
 import type { Booking } from "@/lib/types";
 import { adminBookingSchema, firstError } from "@/lib/validation";
@@ -141,10 +141,10 @@ export async function deleteTreatment(formData: FormData) {
   const id = z.uuid().parse(formData.get("id"));
   // A korábbi foglalások megmaradnak (a kezelés neve és ára el van mentve bennük).
   // A képek sorai a kezeléssel együtt törlődnek, a képfájlokat külön töröljük a tárból.
-  const images = await db()<{ blob_key: string }[]>`
-    delete from treatment_images where treatment_id = ${id} returning blob_key`;
+  const images = await db()<Pick<TreatmentImage, "blob_key" | "storage">[]>`
+    delete from treatment_images where treatment_id = ${id} returning blob_key, storage`;
   await db()`delete from treatments where id = ${id}`;
-  await Promise.all(images.map((i) => deleteStoredImage(i.blob_key)));
+  await Promise.all(images.map((i) => deleteStoredImage(i)));
   revalidatePath("/", "layout");
 }
 

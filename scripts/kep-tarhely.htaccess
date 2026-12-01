@@ -1,0 +1,17 @@
+# A képtárhely (pl. kepek.jucakozmetika.hu) beállításai. Az `npm run kepek:ellenorzes`
+# tölti fel az IMAGE_FTP_DIR mappába; kézzel ne módosítsd a tárhelyen.
+
+# Ne lehessen kilistázni a mappa tartalmát
+Options -Indexes
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  # A képek neve egyedi, a tartalmuk sosem változik: hosszan gyorsítótárazható
+  <FilesMatch "\.webp$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
