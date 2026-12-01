@@ -38,14 +38,14 @@ export async function uploadTreatmentImage(formData: FormData): Promise<ImageAct
   const alt = z.string().trim().max(200).catch("").parse(formData.get("alt") ?? "");
   try {
     await db()`
-      insert into treatment_images (treatment_id, blob_key, width, height, alt, sort_order, is_cover)
-      select ${treatmentId.data}, ${stored.key}, ${stored.width}, ${stored.height}, ${alt},
+      insert into treatment_images (treatment_id, blob_key, storage, width, height, alt, sort_order, is_cover)
+      select ${treatmentId.data}, ${stored.key}, ${stored.storage}, ${stored.width}, ${stored.height}, ${alt},
              coalesce(max(sort_order), 0) + 1,
              not exists (select 1 from treatment_images where treatment_id = ${treatmentId.data} and is_cover)
         from treatment_images where treatment_id = ${treatmentId.data}`;
   } catch (e) {
     console.error(e);
-    await deleteStoredImage(stored.key);
+    await deleteStoredImage({ blob_key: stored.key, storage: stored.storage });
     return { ok: false, error: "Mentési hiba, próbáld újra." };
   }
   return done();
@@ -103,6 +103,6 @@ export async function deleteImage(id: string): Promise<ImageActionResult> {
        where id = (select id from treatment_images where treatment_id = ${removed.treatment_id}
                     order by sort_order, created_at limit 1)`;
   }
-  await deleteStoredImage(removed.blob_key);
+  await deleteStoredImage(removed);
   return done();
 }

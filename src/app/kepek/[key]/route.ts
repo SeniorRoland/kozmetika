@@ -1,11 +1,11 @@
-import { blobStore } from "@/lib/blobs";
+import { netlifyBlobStore } from "@/lib/blobs";
 
-/** GET /kepek/<kulcs> – a kezelésképek kiszolgálása a tárból. */
+/** GET /kepek/<kulcs> – a Netlify Blobsban tárolt kezelésképek kiszolgálása (az FTP-seket a képtárhely adja). */
 export async function GET(_req: Request, ctx: RouteContext<"/kepek/[key]">) {
   const { key } = await ctx.params;
   if (!/^[0-9a-f-]{36}\.webp(-thumb)?$/.test(key)) return new Response("Nem található", { status: 404 });
 
-  const blob = await blobStore().get(key);
+  const blob = await netlifyBlobStore().get(key);
   if (!blob) return new Response("Nem található", { status: 404 });
 
   return new Response(new Uint8Array(blob.data), {

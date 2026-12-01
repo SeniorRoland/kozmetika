@@ -10,8 +10,12 @@ Next.js (App Router) weboldal Neon Postgres adatbázissal, Auth.js admin bejelen
   alt szöveggel, az adminban a kezelést lenyitva kezelhetők. A borító a kezeléslistán, a főoldalon
   és az árlistán jelenik meg. Feltöltéskor a szerver WebP-be alakítja és kicsinyíti a képet (nagy:
   max. 1600 px, kicsi: 640 px); egy fájl legfeljebb 4 MB (a böngésző a nagyobb fotókat előtte
-  lekicsinyíti). A fájlok a **Netlify Blobs** tárban vannak, helyi fejlesztésnél a `.data/blobs/`
-  mappában; az adatbázis `treatment_images` táblája tárolja a sorrendet, a borítót és az alt szöveget.
+  lekicsinyíti). Az új képek a saját **képtárhelyre** kerülnek FTP-n (Rackhost,
+  `kepek.jucakozmetika.hu`), és a böngésző közvetlenül onnan tölti le őket, így a letöltés nem
+  terheli a Netlify forgalmát. Ha nincs beállítva képtárhely (`IMAGE_FTP_HOST`), a képek a
+  **Netlify Blobs** tárba, helyben a `.data/blobs/` mappába kerülnek, és a `/kepek/<kulcs>` útvonal
+  adja ki őket. Az adatbázis `treatment_images` táblája tárolja a sorrendet, a borítót, az alt
+  szöveget és azt, hogy melyik tárban van a kép (`storage`); a korábbi képek a Netlify Blobsban maradnak.
 - **Időpontfoglalás** (`/idopontfoglalas`): egy vagy több (legfeljebb 5) kezelés kiválasztása,
   heti nézet, a nap időpontjai *szabad / foglalt / nem foglalható* jelöléssel. Több kezelésnél a
   foglalás hossza a kezelések idejének összege, az ár az árak összege; a kezelések az adminban
@@ -82,14 +86,15 @@ Helyi fejlesztéshez Neon helyett bármilyen Postgres 14+ is jó (`DATABASE_URL`
 ### 4. Élesítés Netlifyn
 
 Az éles oldal a Netlifyn fut. Minden deploynál a Netlify lefuttatja az adatbázis migrációt
-(`npm run db:migrate`), majd lefordítja az oldalt.
+(`npm run db:migrate`), majd lefordítja az oldalt. Netlify deploy csak a `release` és a `main`
+ágnak van; a `develop` ág és a pull requestek nem kapnak deployt (költségtakarékosság), ezeket
+helyben kell kipróbálni.
 
 | GitHub ág | Netlify | Neon adatbázis |
 | --- | --- | --- |
 | `release` | éles oldal (https://jucakozmetika.hu) | `production` |
 | `main` | kiadott verziók tesztváltozata (branch deploy) | `develop` |
-| `develop` | fejlesztői változat (branch deploy) | `develop` |
-| PR a `develop` vagy `main` ágba | deploy preview | `develop` |
+| `develop`, pull requestek | nincs deploy (helyben: `npm run dev`) | `develop` |
 
 Élesbe csak a `main` ág `v*` taggel jelölt commitja kerül: a tag feltöltésekor egy GitHub Action
 a `release` ágat erre a commitra állítja, és a Netlify a `release` ágat élesíti. A `main` ágra
@@ -102,13 +107,13 @@ pusholás önmagában nem élesít. Beállítás lépésről lépésre, a domain
 | --- | --- |
 | `feature/<ág-neve>` | Új funkció fejlesztése. A `develop` ágból indul, PR-ral megy vissza oda. |
 | `bugfix/<ág-neve>` | Javítás egy már a `develop` ágon lévő funkcióban. A `develop` ágból indul, PR-ral megy vissza oda. |
-| `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn a `develop--<oldalnév>.netlify.app` címen fut, a Neon `develop` adatbázisával. |
+| `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn nem fut, helyben a Neon `develop` adatbázisával. |
 | `main` | Kiadott verziók. Csak a `develop` ág merge-ével változik. |
 | `release` | Az éles oldal. Kézzel nem módosítjuk, a verzió tag állítja (GitHub Action). |
 
 1. **Új fejlesztés:** `git checkout develop && git pull`, majd új funkciónál
    `git checkout -b feature/<ág-neve>`, javításnál `git checkout -b bugfix/<ág-neve>`.
-2. **PR:** a fejlesztési ágból a **`develop`** ágba. A Netlify deploy previewt készít róla.
+2. **PR:** a fejlesztési ágból a **`develop`** ágba, helyi kipróbálás után (deploy preview nincs).
 3. **Verzió kiadása:** PR a `develop` ágból a `main` ágba, merge, majd verzió tag a mainen:
    ```bash
    git checkout main && git pull
@@ -152,7 +157,7 @@ kell törölni.
 | --- | --- |
 | `db/migrations/` | Adatbázis séma és a `create_booking` függvény |
 | `db/seed.sql` | Minta kezelések és nyitvatartás |
-| `scripts/` | Migráció és admin létrehozó parancs |
+| `scripts/` | Migráció, admin létrehozó parancs, képtárhely ellenőrzése (`kepek-ellenorzes.mjs` és a hozzá tartozó `.htaccess`) |
 | `netlify.toml`, `docs/` | Netlify beállítás, telepítési leírás, fejlesztési terv |
 | `netlify/functions/` | Ütemezett függvény: a régi foglalások napi törlése |
 | `.github/workflows/` | Élesítés tagre (a `release` ág állítása) |
@@ -160,7 +165,7 @@ kell törölni.
 | `src/app/(site)/` | Nyilvános oldalak |
 | `src/app/admin/`, `src/auth.ts` | Admin felület és Auth.js belépés |
 | `src/app/actions/` | Server actionök (foglalás, kapcsolat, admin, képek) |
-| `src/app/kepek/` | A kezelésképek kiszolgálása a Blobs tárból |
+| `src/app/kepek/` | A Netlify Blobsban tárolt kezelésképek kiszolgálása |
 | `src/app/api/idopontok/` | Szabad / foglalt időpontok lekérdezése |
 | `src/lib/` | Adatelérés, időzóna kezelés, email sablonok, képtárolás (`images.ts`, `blobs.ts`) |
 

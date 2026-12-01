@@ -35,16 +35,19 @@ döntés, kiadás, szabály), ezt a fájlt is frissítsd ugyanabban a PR-ban.
    (pl. `feature/adatok-automatikus-torlese`). Commit üzenet: magyar,
    felszólító vagy főnévi összefoglaló az első sorban (pl. „Foglalás csak 18 év felett: kötelező
    nyilatkozat”).
+7. **A kommunikáció kizárólag magyar.** Minden üzenet Rolandnak magyarul szól: válasz,
+   összefoglaló, kérdés, a munka közbeni rövid tájékoztatás és a gombok felirata is. Akkor is,
+   ha egy eszköz, hibaüzenet vagy rendszerüzenet angolul érkezik (Roland kérése, 2026-12-01).
 
 ## Technológia
 
 | Rész | Megoldás |
 | --- | --- |
 | Keretrendszer | **Next.js 16** App Router, React 19, TypeScript, Tailwind CSS 4, Turbopack |
-| Adatbázis | **Neon Postgres** (AWS Frankfurt). Neon branch-ek: `production` (éles), `develop` (fejlesztői és preview). Driver: `postgres` (postgres.js), `prepare: false` a Neon pooler miatt. |
+| Adatbázis | **Neon Postgres** (AWS Frankfurt). Neon branch-ek: `production` (éles), `develop` (helyi fejlesztés és a `main` branch deploy). Driver: `postgres` (postgres.js), `prepare: false` a Neon pooler miatt. |
 | Admin belépés | **Auth.js v5** (next-auth beta), Credentials, `admin_users` tábla, bcrypt |
 | Email | **SMTP**, Nodemailer 10 (a Resend helyett, Roland döntése). A next-auth peer függősége miatt npm `overrides` kell. Levelezés a Rackhostnál. |
-| Képek | Netlify Blobs (`kezeles-kepek` store), WebP (sharp, 1600/640 px), helyben `.data/blobs/` |
+| Képek | WebP (sharp, 1600/640 px). Új képek: saját képtárhely FTP-n (Rackhost, `kepek.jucakozmetika.hu`, `basic-ftp`); régiek és `IMAGE_FTP_HOST` nélkül: Netlify Blobs (`kezeles-kepek` store), helyben `.data/blobs/` |
 | Hosting | **Netlify** (Next.js runtime). Nem Vercel, nem VPS, nem PHP. |
 | Domain, email | **Rackhost**: A rekord `@ → 75.2.60.5`, CNAME `www → <oldal>.netlify.app`; MX, SPF, DKIM a Rackhostnál marad |
 
@@ -59,14 +62,14 @@ src/app/(site)/          nyilvános oldalak: főoldal, kezelesek, kezelesek/[id]
 src/app/admin/           belepes, (panel): foglalások, foglalasok/[id], kezelesek, beallitasok
 src/app/actions/         szerver akciók: booking.ts, admin.ts, contact.ts, images.ts
 src/app/api/idopontok/   szabad időpontok JSON-ben (?kezeles=<uuid>[,<uuid>…]&tol=YYYY-MM-DD&napok=7)
-src/app/kepek/           képek kiszolgálása a Blobs tárból (/kepek/<kulcs>)
+src/app/kepek/           a Netlify Blobsban tárolt képek kiszolgálása (/kepek/<kulcs>)
 src/lib/                 db.ts, data.ts, slots.ts (időpontszámítás), bookings.ts, email.ts,
                          validation.ts (zod), site.ts (szalon adatai), env.ts
 src/components/          BookingWizard (foglalási űrlap), TreatmentPicker (kezelésválasztó),
                          admin/ (AdminBookingForm: admin foglalás)
 src/content/             adatkezelesi-tajekoztato.md (az /adatvedelem oldal szövege)
 db/migrations/           001_init, 002_treatment_images, 003_adult_confirmation, 004_adatmegorzes,
-                         005_booking_items, 006_admin_bookings
+                         005_booking_items, 006_admin_bookings, 007_kep_tarolo
 netlify/functions/       adattorles.mts (napi ütemezett törlés)
 .github/workflows/       eles-tagre.yml (élesítés tagre)
 docs/                    TELEPITES-NETLIFY.md, FEJLESZTESI-TERV.md
@@ -110,7 +113,7 @@ npm run db:migrate     # a még le nem futott db/migrations fájlok, ABC sorrend
 
 - Üres adatbázisnál az `npm run db:seed` a migráció után minta kezeléseket és nyitvatartást is
   betölt (nem üres adatbázison a seed kimarad).
-- A Neon `develop` adatbázisát a `develop` ág Netlify deployja és a deploy previewk is használják.
+- A Neon `develop` adatbázisát a helyi fejlesztés és a `main` ág Netlify branch deployja használja.
   Új migrációt csak akkor futtass rajta, ha a hozzá tartozó kód a `develop` felé tart, és a
   migráció visszafelé kompatibilis. Bizonytalan esetben előbb kérdezd meg Rolandot.
 - Admin felhasználó létrehozása vagy jelszócsere:
@@ -122,7 +125,8 @@ npm run db:migrate     # a még le nem futott db/migrations fájlok, ABC sorrend
 npm run dev            # http://localhost:3000, admin: http://localhost:3000/admin
 ```
 
-- A képek helyben a `.data/blobs/` mappába kerülnek (Netlify Blobs helyett), ez nincs a gitben.
+- A képek helyben `IMAGE_FTP_HOST` nélkül a `.data/blobs/` mappába kerülnek (nincs a gitben),
+  beállított képtárhellyel az FTP `develop` mappájába (`IMAGE_FTP_DIR=develop`).
 - A `next dev` az `AGENTS.md` elejére visszaírja a Next.js blokkot; ezt commitold a munkával
   együtt (lásd ott).
 - Kipróbálandó: a módosított oldalak a böngészőben, foglalásnál a teljes út (kezelés, időpont,
@@ -143,13 +147,16 @@ a `develop` ágba.
 
 | Ág | Szerepe |
 | --- | --- |
-| `develop` | Fejlesztői ág, minden munka innen indul és ide tér vissza PR-ral. Netlify branch deploy a Neon `develop` adatbázisával. |
-| `main` | Kiadott verziók. Csak a `develop` merge-ével változik. |
+| `develop` | Fejlesztői ág, minden munka innen indul és ide tér vissza PR-ral. Nincs Netlify deployja. |
+| `main` | Kiadott verziók. Csak a `develop` merge-ével változik. Netlify branch deploy (`main--jucakozmetika.netlify.app`) a Neon `develop` adatbázisával. |
 | `release` | Az éles oldal (Netlify Production branch). Kézzel nem módosítjuk, a verzió tag állítja. |
 
 1. **Fejlesztés:** `feature/<ág-neve>` (új funkció) vagy `bugfix/<ág-neve>` (javítás) ág a
    `develop`-ból, commit, Roland jóváhagyásával push és PR a `develop`-ba.
-   A Netlify minden PR-ról deploy previewt készít (`deploy-preview-<szám>--jucakozmetika.netlify.app`).
+   **Netlify deploy preview nincs** (a `develop` ág és a PR-ok sem kapnak deployt, Roland
+   döntése a költségek miatt, 2026-12-01). A változást helyben kell kipróbálni (`npm run dev`),
+   PR után nem kell Netlify ellenőrzésre várni. Netlify build csak a `main` ágon (branch deploy)
+   és a `release` ágon (éles) fut.
 2. **Kiadás** (csak ha Roland kéri):
    - PR a `develop` ágból a `main` ágba, majd merge.
    - Verzió tag a `main` ágon, és a tag feltöltése (Roland jóváhagyásával; a tag pusholását
@@ -173,6 +180,8 @@ a `develop` ágba.
 - **v1.1.0** (2026-11-30, `main` 0b5f039, PR #18): több kezelés egy foglalásban (#13), admin által
   rögzített foglalás (#15), tájékoztató 2.1. pont (#16), dokumentáció (#11, #12, #14, #17).
   Migrációk: `005_booking_items`, `006_admin_bookings`.
+- **v1.1.1** (2026-12-01, `main` a6ce71a, PR #21): cookie ablak elhagyása, mert csak szükséges
+  cookie-k vannak (#20); CLAUDE.md frissítése (#19). Nincs új migráció.
 
 A kiadási PR-t (`develop` → `main`) **merge committal** (nem squash) kell bevinni, hogy a két ág
 ne váljon szét. A v1.0.1 még squash merge-gel ment be.
@@ -219,6 +228,12 @@ ne váljon szét. A v1.0.1 még squash merge-gel ment be.
   (kötőjel nélkül).
 - **Képfeltöltés:** legfeljebb 4 MB kérésenként (Netlify függvény limit), a böngésző előtte
   kicsinyít.
+- **Képtárhely:** a `treatment_images.storage` (007 migráció) mondja meg, hol a kép: `netlify`
+  (Netlify Blobs, a `/kepek/<kulcs>` útvonal adja) vagy `ftp` (Rackhost, a böngésző közvetlenül az
+  `IMAGE_BASE_URL` címről tölti le; a kis kép neve `<uuid>-thumb.webp`). Az új képek FTP-re
+  kerülnek, ha az `IMAGE_FTP_HOST` be van állítva (`src/lib/blobs.ts`). Ellenőrzés és `.htaccess`
+  feltöltés: `npm run kepek:ellenorzes`. Az adatkezelési tájékoztatóba a Rackhost webtárhelyet
+  még fel kell venni (Roland szövege később jön).
 
 ## Következő fejlesztések
 
