@@ -65,6 +65,11 @@ A titkos értékeknél pipáld be a **Contains secret values** opciót. A `DATAB
 | `SMTP_PASSWORD` | az email fiók jelszava | ugyanaz |
 | `EMAIL_FROM` | `Juca Kozmetika <foglalas@jucakozmetika.hu>` | ugyanaz |
 | `SALON_EMAIL` | a kozmetikus email címe | a saját (teszt) címed |
+| `IMAGE_FTP_HOST` | a képtárhely FTP szervere (Rackhost: a tárhely adatlapján) | ugyanaz |
+| `IMAGE_FTP_USER` | a képtárhely FTP fiókja | ugyanaz |
+| `IMAGE_FTP_PASSWORD` | az FTP fiók jelszava | ugyanaz |
+| `IMAGE_FTP_DIR` | `/` (a fiók gyökere; üres értéket a Netlify nem enged) | `develop` |
+| `IMAGE_BASE_URL` | ahol az FTP fiók gyökere látszik, pl. `https://kepek.jucakozmetika.hu/kepek` | ugyanaz + `/develop` |
 
 - `AUTH_SECRET` generálása: `npx auth secret` vagy `openssl rand -base64 32`.
 - Rackhost email esetén az SMTP szerver nevét, portját a Rackhost ügyfélkapuban, az
@@ -161,17 +166,31 @@ git push origin v1.1.0
 (azonnali), vagy tegyél új taget egy korábbi main commitra, és a `release` ág arra áll vissza.
 Ha a tag nem a main ágon van, az Action hibát ír, és nem élesít.
 
+## 8. Képtárhely (Rackhost)
+
+A kezelésképeket a böngésző a Rackhost webtárhelyről tölti le (`kepek.jucakozmetika.hu`), így a
+letöltés nem a Netlify forgalmát terheli. Egyszeri beállítás:
+
+1. Rackhost > Webtárhelyek > a tárhely > **Domain hozzáadása** > *külső domain használata*:
+   `kepek.jucakozmetika.hu`. A Rackhost felveszi a `kepek` A rekordot a tárhely IP címére; a
+   `jucakozmetika.hu` és a `www` rekordja nem változhat (azok a Netlifyra mutatnak).
+2. A domain táblázatban kapcsold be a **HTTPS**-t (Let's Encrypt).
+3. **FTP** fül: külön FTP fiók, csak a képek mappájához.
+4. Állítsd be az `IMAGE_*` változókat (3. lépés), helyben a `.env.local` fájlban is, és futtasd:
+   `npm run kepek:ellenorzes`. Ez feltölti a `.htaccess` fájlt (hosszú gyorsítótárazás, WebP
+   típus, nincs mappalista), és egy próbaképpel ellenőrzi, hogy az `IMAGE_BASE_URL` jó-e. Az éles
+   és a `develop` mappára is futtasd le (az `IMAGE_FTP_DIR` és az `IMAGE_BASE_URL` átírásával).
+
 ## Hasznos tudnivalók
 
 - **Napló:** Netlify > **Logs > Functions** (az oldal futás közbeni hibái), illetve **Deploys** >
   egy deploy > a build naplója.
 - **Visszaállás:** **Deploys** > egy korábbi, sikeres deploy > **Publish deploy**. Ha közben
   adatbázis migráció is futott, ellenőrizd, hogy a régi kód működik-e az új sémával.
-- **Kezelésképek:** a Netlify Blobs tárban vannak (`kezeles-kepek` nevű store), külön beállítás
-  nem kell hozzá. A Netlify felületén: **Project configuration > Blobs** (vagy *Storage*). A
-  deploy previewk (develop ág) ugyanazt a tárat használják, de a képek listáját az adatbázis
-  tárolja, így a develop adatbázisban feltöltött kép az élesen nem jelenik meg. Az éles és a
-  develop képeit ezért érdemes külön, a saját oldalukon feltölteni.
+- **Kezelésképek:** az új képek a saját képtárhelyre kerülnek FTP-n (lásd 8. lépés), a korábbiak a
+  Netlify Blobs tárban maradnak (`kezeles-kepek` nevű store, Netlify felületén: **Project
+  configuration > Blobs**). A képek listáját az adatbázis tárolja, így a develop adatbázisban
+  feltöltött kép az élesen nem jelenik meg; az éles és a develop képeit a saját oldalukon töltsd fel.
 - **Ingyenes keret:** egy kis szalon forgalma bőven belefér a Netlify és a Neon ingyenes csomagjába.
 - **Levelek:** ha nem érkeznek meg, nézd meg a Functions naplót (`Email küldési hiba`), és
   ellenőrizd az SMTP adatokat. A spam mappába kerülés ellen a domainhez az SPF és DKIM

@@ -35,6 +35,9 @@ döntés, kiadás, szabály), ezt a fájlt is frissítsd ugyanabban a PR-ban.
    (pl. `feature/adatok-automatikus-torlese`). Commit üzenet: magyar,
    felszólító vagy főnévi összefoglaló az első sorban (pl. „Foglalás csak 18 év felett: kötelező
    nyilatkozat”).
+7. **A kommunikáció kizárólag magyar.** Minden üzenet Rolandnak magyarul szól: válasz,
+   összefoglaló, kérdés, a munka közbeni rövid tájékoztatás és a gombok felirata is. Akkor is,
+   ha egy eszköz, hibaüzenet vagy rendszerüzenet angolul érkezik (Roland kérése, 2026-12-01).
 
 ## Technológia
 
@@ -44,7 +47,7 @@ döntés, kiadás, szabály), ezt a fájlt is frissítsd ugyanabban a PR-ban.
 | Adatbázis | **Neon Postgres** (AWS Frankfurt). Neon branch-ek: `production` (éles), `develop` (fejlesztői és preview). Driver: `postgres` (postgres.js), `prepare: false` a Neon pooler miatt. |
 | Admin belépés | **Auth.js v5** (next-auth beta), Credentials, `admin_users` tábla, bcrypt |
 | Email | **SMTP**, Nodemailer 10 (a Resend helyett, Roland döntése). A next-auth peer függősége miatt npm `overrides` kell. Levelezés a Rackhostnál. |
-| Képek | Netlify Blobs (`kezeles-kepek` store), WebP (sharp, 1600/640 px), helyben `.data/blobs/` |
+| Képek | WebP (sharp, 1600/640 px). Új képek: saját képtárhely FTP-n (Rackhost, `kepek.jucakozmetika.hu`, `basic-ftp`); régiek és `IMAGE_FTP_HOST` nélkül: Netlify Blobs (`kezeles-kepek` store), helyben `.data/blobs/` |
 | Hosting | **Netlify** (Next.js runtime). Nem Vercel, nem VPS, nem PHP. |
 | Domain, email | **Rackhost**: A rekord `@ → 75.2.60.5`, CNAME `www → <oldal>.netlify.app`; MX, SPF, DKIM a Rackhostnál marad |
 
@@ -59,14 +62,14 @@ src/app/(site)/          nyilvános oldalak: főoldal, kezelesek, kezelesek/[id]
 src/app/admin/           belepes, (panel): foglalások, foglalasok/[id], kezelesek, beallitasok
 src/app/actions/         szerver akciók: booking.ts, admin.ts, contact.ts, images.ts
 src/app/api/idopontok/   szabad időpontok JSON-ben (?kezeles=<uuid>[,<uuid>…]&tol=YYYY-MM-DD&napok=7)
-src/app/kepek/           képek kiszolgálása a Blobs tárból (/kepek/<kulcs>)
+src/app/kepek/           a Netlify Blobsban tárolt képek kiszolgálása (/kepek/<kulcs>)
 src/lib/                 db.ts, data.ts, slots.ts (időpontszámítás), bookings.ts, email.ts,
                          validation.ts (zod), site.ts (szalon adatai), env.ts
 src/components/          BookingWizard (foglalási űrlap), TreatmentPicker (kezelésválasztó),
                          admin/ (AdminBookingForm: admin foglalás)
 src/content/             adatkezelesi-tajekoztato.md (az /adatvedelem oldal szövege)
 db/migrations/           001_init, 002_treatment_images, 003_adult_confirmation, 004_adatmegorzes,
-                         005_booking_items, 006_admin_bookings
+                         005_booking_items, 006_admin_bookings, 007_kep_tarolo
 netlify/functions/       adattorles.mts (napi ütemezett törlés)
 .github/workflows/       eles-tagre.yml (élesítés tagre)
 docs/                    TELEPITES-NETLIFY.md, FEJLESZTESI-TERV.md
@@ -122,7 +125,8 @@ npm run db:migrate     # a még le nem futott db/migrations fájlok, ABC sorrend
 npm run dev            # http://localhost:3000, admin: http://localhost:3000/admin
 ```
 
-- A képek helyben a `.data/blobs/` mappába kerülnek (Netlify Blobs helyett), ez nincs a gitben.
+- A képek helyben `IMAGE_FTP_HOST` nélkül a `.data/blobs/` mappába kerülnek (nincs a gitben),
+  beállított képtárhellyel az FTP `develop` mappájába (`IMAGE_FTP_DIR=develop`).
 - A `next dev` az `AGENTS.md` elejére visszaírja a Next.js blokkot; ezt commitold a munkával
   együtt (lásd ott).
 - Kipróbálandó: a módosított oldalak a böngészőben, foglalásnál a teljes út (kezelés, időpont,
@@ -221,6 +225,12 @@ ne váljon szét. A v1.0.1 még squash merge-gel ment be.
   (kötőjel nélkül).
 - **Képfeltöltés:** legfeljebb 4 MB kérésenként (Netlify függvény limit), a böngésző előtte
   kicsinyít.
+- **Képtárhely:** a `treatment_images.storage` (007 migráció) mondja meg, hol a kép: `netlify`
+  (Netlify Blobs, a `/kepek/<kulcs>` útvonal adja) vagy `ftp` (Rackhost, a böngésző közvetlenül az
+  `IMAGE_BASE_URL` címről tölti le; a kis kép neve `<uuid>-thumb.webp`). Az új képek FTP-re
+  kerülnek, ha az `IMAGE_FTP_HOST` be van állítva (`src/lib/blobs.ts`). Ellenőrzés és `.htaccess`
+  feltöltés: `npm run kepek:ellenorzes`. Az adatkezelési tájékoztatóba a Rackhost webtárhelyet
+  még fel kell venni (Roland szövege később jön).
 
 ## Következő fejlesztések
 

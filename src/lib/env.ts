@@ -31,4 +31,29 @@ export const env = {
   get salonEmail() {
     return process.env.SALON_EMAIL ?? "";
   },
+  /**
+   * Képtárhely FTP-n (pl. Rackhost, kepek.jucakozmetika.hu). Ha az IMAGE_FTP_HOST üres, az új
+   * képek a Netlify Blobsba (helyben a .data/blobs mappába) kerülnek, mint korábban.
+   */
+  get imageFtp() {
+    const host = process.env.IMAGE_FTP_HOST ?? "";
+    if (!host) return null;
+    return {
+      host,
+      port: Number(process.env.IMAGE_FTP_PORT || 21),
+      // Alapból titkosított (explicit FTPS); csak "false" értékkel kapcsolható ki
+      secure: process.env.IMAGE_FTP_SECURE !== "false",
+      user: required("IMAGE_FTP_USER"),
+      password: required("IMAGE_FTP_PASSWORD"),
+      /** Mappa az FTP fiókon belül ("/" vagy üres: a fiók gyökere), pl. "develop" a teszt környezetekhez. */
+      dir: (process.env.IMAGE_FTP_DIR ?? "").replace(/^\/+|\/+$/g, ""),
+    };
+  },
+  /**
+   * A képtárhely nyilvános címe, ahol az IMAGE_FTP_DIR mappa tartalma látszik (záró / nélkül).
+   * Nem dob hibát, ha hiányzik: egy rossz kép miatt ne álljon le az egész oldal.
+   */
+  get imageBaseUrl() {
+    return (process.env.IMAGE_BASE_URL ?? "").replace(/\/+$/, "");
+  },
 };
