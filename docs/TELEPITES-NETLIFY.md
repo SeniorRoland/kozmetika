@@ -68,7 +68,7 @@ A titkos értékeknél pipáld be a **Contains secret values** opciót. A `DATAB
 | `IMAGE_FTP_HOST` | a képtárhely FTP szervere (Rackhost: a tárhely adatlapján) | ugyanaz |
 | `IMAGE_FTP_USER` | a képtárhely FTP fiókja | ugyanaz |
 | `IMAGE_FTP_PASSWORD` | az FTP fiók jelszava | ugyanaz |
-| `IMAGE_FTP_DIR` | üres (a fiók gyökere) | `develop` |
+| `IMAGE_FTP_DIR` | `/` (a fiók gyökere; üres értéket a Netlify nem enged) | `develop` |
 | `IMAGE_BASE_URL` | ahol az FTP fiók gyökere látszik, pl. `https://kepek.jucakozmetika.hu/kepek` | ugyanaz + `/develop` |
 
 - `AUTH_SECRET` generálása: `npx auth secret` vagy `openssl rand -base64 32`.

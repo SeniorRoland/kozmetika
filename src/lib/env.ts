@@ -45,7 +45,7 @@ export const env = {
       secure: process.env.IMAGE_FTP_SECURE !== "false",
       user: required("IMAGE_FTP_USER"),
       password: required("IMAGE_FTP_PASSWORD"),
-      /** Mappa az FTP fiókon belül (üres: a fiók gyökere), pl. "develop" a teszt környezetekhez. */
+      /** Mappa az FTP fiókon belül ("/" vagy üres: a fiók gyökere), pl. "develop" a teszt környezetekhez. */
       dir: (process.env.IMAGE_FTP_DIR ?? "").replace(/^\/+|\/+$/g, ""),
     };
   },
