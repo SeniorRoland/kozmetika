@@ -41,7 +41,7 @@ döntés, kiadás, szabály), ezt a fájlt is frissítsd ugyanabban a PR-ban.
 | Rész | Megoldás |
 | --- | --- |
 | Keretrendszer | **Next.js 16** App Router, React 19, TypeScript, Tailwind CSS 4, Turbopack |
-| Adatbázis | **Neon Postgres** (AWS Frankfurt). Neon branch-ek: `production` (éles), `develop` (fejlesztői és preview). Driver: `postgres` (postgres.js), `prepare: false` a Neon pooler miatt. |
+| Adatbázis | **Neon Postgres** (AWS Frankfurt). Neon branch-ek: `production` (éles), `develop` (helyi fejlesztés és a `main` branch deploy). Driver: `postgres` (postgres.js), `prepare: false` a Neon pooler miatt. |
 | Admin belépés | **Auth.js v5** (next-auth beta), Credentials, `admin_users` tábla, bcrypt |
 | Email | **SMTP**, Nodemailer 10 (a Resend helyett, Roland döntése). A next-auth peer függősége miatt npm `overrides` kell. Levelezés a Rackhostnál. |
 | Képek | Netlify Blobs (`kezeles-kepek` store), WebP (sharp, 1600/640 px), helyben `.data/blobs/` |
@@ -110,7 +110,7 @@ npm run db:migrate     # a még le nem futott db/migrations fájlok, ABC sorrend
 
 - Üres adatbázisnál az `npm run db:seed` a migráció után minta kezeléseket és nyitvatartást is
   betölt (nem üres adatbázison a seed kimarad).
-- A Neon `develop` adatbázisát a `develop` ág Netlify deployja és a deploy previewk is használják.
+- A Neon `develop` adatbázisát a helyi fejlesztés és a `main` ág Netlify branch deployja használja.
   Új migrációt csak akkor futtass rajta, ha a hozzá tartozó kód a `develop` felé tart, és a
   migráció visszafelé kompatibilis. Bizonytalan esetben előbb kérdezd meg Rolandot.
 - Admin felhasználó létrehozása vagy jelszócsere:
@@ -143,13 +143,16 @@ a `develop` ágba.
 
 | Ág | Szerepe |
 | --- | --- |
-| `develop` | Fejlesztői ág, minden munka innen indul és ide tér vissza PR-ral. Netlify branch deploy a Neon `develop` adatbázisával. |
-| `main` | Kiadott verziók. Csak a `develop` merge-ével változik. |
+| `develop` | Fejlesztői ág, minden munka innen indul és ide tér vissza PR-ral. Nincs Netlify deployja. |
+| `main` | Kiadott verziók. Csak a `develop` merge-ével változik. Netlify branch deploy (`main--jucakozmetika.netlify.app`) a Neon `develop` adatbázisával. |
 | `release` | Az éles oldal (Netlify Production branch). Kézzel nem módosítjuk, a verzió tag állítja. |
 
 1. **Fejlesztés:** `feature/<ág-neve>` (új funkció) vagy `bugfix/<ág-neve>` (javítás) ág a
    `develop`-ból, commit, Roland jóváhagyásával push és PR a `develop`-ba.
-   A Netlify minden PR-ról deploy previewt készít (`deploy-preview-<szám>--jucakozmetika.netlify.app`).
+   **Netlify deploy preview nincs** (a `develop` ág és a PR-ok sem kapnak deployt, Roland
+   döntése a költségek miatt, 2026-12-01). A változást helyben kell kipróbálni (`npm run dev`),
+   PR után nem kell Netlify ellenőrzésre várni. Netlify build csak a `main` ágon (branch deploy)
+   és a `release` ágon (éles) fut.
 2. **Kiadás** (csak ha Roland kéri):
    - PR a `develop` ágból a `main` ágba, majd merge.
    - Verzió tag a `main` ágon, és a tag feltöltése (Roland jóváhagyásával; a tag pusholását

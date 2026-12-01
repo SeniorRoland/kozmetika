@@ -82,14 +82,15 @@ Helyi fejlesztéshez Neon helyett bármilyen Postgres 14+ is jó (`DATABASE_URL`
 ### 4. Élesítés Netlifyn
 
 Az éles oldal a Netlifyn fut. Minden deploynál a Netlify lefuttatja az adatbázis migrációt
-(`npm run db:migrate`), majd lefordítja az oldalt.
+(`npm run db:migrate`), majd lefordítja az oldalt. Netlify deploy csak a `release` és a `main`
+ágnak van; a `develop` ág és a pull requestek nem kapnak deployt (költségtakarékosság), ezeket
+helyben kell kipróbálni.
 
 | GitHub ág | Netlify | Neon adatbázis |
 | --- | --- | --- |
 | `release` | éles oldal (https://jucakozmetika.hu) | `production` |
 | `main` | kiadott verziók tesztváltozata (branch deploy) | `develop` |
-| `develop` | fejlesztői változat (branch deploy) | `develop` |
-| PR a `develop` vagy `main` ágba | deploy preview | `develop` |
+| `develop`, pull requestek | nincs deploy (helyben: `npm run dev`) | `develop` |
 
 Élesbe csak a `main` ág `v*` taggel jelölt commitja kerül: a tag feltöltésekor egy GitHub Action
 a `release` ágat erre a commitra állítja, és a Netlify a `release` ágat élesíti. A `main` ágra
@@ -102,13 +103,13 @@ pusholás önmagában nem élesít. Beállítás lépésről lépésre, a domain
 | --- | --- |
 | `feature/<ág-neve>` | Új funkció fejlesztése. A `develop` ágból indul, PR-ral megy vissza oda. |
 | `bugfix/<ág-neve>` | Javítás egy már a `develop` ágon lévő funkcióban. A `develop` ágból indul, PR-ral megy vissza oda. |
-| `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn a `develop--<oldalnév>.netlify.app` címen fut, a Neon `develop` adatbázisával. |
+| `develop` | Fejlesztői ág. Minden új munka innen indul, és ide megy vissza PR-ral. Netlifyn nem fut, helyben a Neon `develop` adatbázisával. |
 | `main` | Kiadott verziók. Csak a `develop` ág merge-ével változik. |
 | `release` | Az éles oldal. Kézzel nem módosítjuk, a verzió tag állítja (GitHub Action). |
 
 1. **Új fejlesztés:** `git checkout develop && git pull`, majd új funkciónál
    `git checkout -b feature/<ág-neve>`, javításnál `git checkout -b bugfix/<ág-neve>`.
-2. **PR:** a fejlesztési ágból a **`develop`** ágba. A Netlify deploy previewt készít róla.
+2. **PR:** a fejlesztési ágból a **`develop`** ágba, helyi kipróbálás után (deploy preview nincs).
 3. **Verzió kiadása:** PR a `develop` ágból a `main` ágba, merge, majd verzió tag a mainen:
    ```bash
    git checkout main && git pull
