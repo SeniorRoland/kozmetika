@@ -153,14 +153,20 @@ pusholás csak a `main--<oldalnév>.netlify.app` címen lévő tesztváltozatot 
    `production`) mostantól a `release` ágra vonatkoznak.
 
 **Élesítés (verzió kiadása):** a fejlesztés a `develop` ágon folyik (lásd README,
-*Fejlesztési folyamat*). Kiadáskor nyiss PR-t a `develop` ágból a `main` ágba, merge-eld, majd
-tegyél verzió taget a main ágra:
+*Fejlesztési folyamat*). Kiadáskor előbb írd be a verziószámot a `develop` ágon a
+`package.json`-be, utána nyiss PR-t a `develop` ágból a `main` ágba, merge-eld, majd tegyél
+verzió taget a main ágra, ugyanazzal a számmal:
 
 ```bash
+git checkout develop && git pull
+npm version 1.2.1 --no-git-tag-version   # package.json és package-lock.json
+git commit -am "Verzió: v1.2.1"
+git push origin develop
+# ... PR develop -> main, merge ...
 git checkout main
 git pull
-git tag v1.1.0        # a következő szabad verziószám
-git push origin v1.1.0
+git tag v1.2.1
+git push origin v1.2.1
 ```
 
 **Visszaállás:** a Netlify **Deploys** listájában egy korábbi éles deployra **Publish deploy**
