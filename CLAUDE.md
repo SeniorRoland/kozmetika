@@ -158,13 +158,24 @@ a `develop` ágba.
    PR után nem kell Netlify ellenőrzésre várni. Netlify build csak a `main` ágon (branch deploy)
    és a `release` ágon (éles) fut.
 2. **Kiadás** (csak ha Roland kéri):
-   - PR a `develop` ágból a `main` ágba, majd merge.
+   - **Verziószám a `develop` ágon:** a kiadandó verziót előbb a `package.json` (és a
+     `package-lock.json`) `version` mezőjébe kell írni, a `develop` ágon, egy külön commitban
+     (Roland kérése, 2026-12-03):
+     ```bash
+     git checkout develop && git pull
+     npm version 1.2.1 --no-git-tag-version   # csak a két fájlt írja át, taget nem készít
+     git commit -am "Verzió: v1.2.1"
+     git push origin develop
+     ```
+     A verzió szabálya: új funkció vagy migráció: minor (1.2.0 → 1.3.0), csak javítás vagy
+     dokumentáció: patch (1.2.0 → 1.2.1). A tag neve ugyanez `v` előtaggal.
+   - Utána PR a `develop` ágból a `main` ágba, majd merge (merge committal).
    - Verzió tag a `main` ágon, és a tag feltöltése (Roland jóváhagyásával; a tag pusholását
      eddig Roland futtatta saját maga):
      ```bash
      git checkout main && git pull
-     git tag v1.0.2
-     git push origin v1.0.2
+     git tag v1.2.1          # egyezzen a package.json verziójával
+     git push origin v1.2.1
      ```
    - A tag elindítja az *Élesítés tagre* GitHub Actiont: ellenőrzi, hogy a tag a `main` ágon van,
      és a `release` ágat a tagelt commitra állítja. Ettől a Netlify élesít.
@@ -182,6 +193,10 @@ a `develop` ágba.
   Migrációk: `005_booking_items`, `006_admin_bookings`.
 - **v1.1.1** (2026-12-01, `main` a6ce71a, PR #21): cookie ablak elhagyása, mert csak szükséges
   cookie-k vannak (#20); CLAUDE.md frissítése (#19). Nincs új migráció.
+- **v1.2.0** (2026-12-01, `main` c2404a7, PR #25): kezelésképek saját képtárhelyről (Rackhost,
+  FTP) (#23); nincs develop deploy és deploy preview (#24); CLAUDE.md v1.1.1 és magyar
+  kommunikáció (#22, #23). Migráció: `007_kep_tarolo`. A `package.json` verziója ennél még
+  `0.1.0` volt, utólag lett `1.2.0`.
 
 A kiadási PR-t (`develop` → `main`) **merge committal** (nem squash) kell bevinni, hogy a két ág
 ne váljon szét. A v1.0.1 még squash merge-gel ment be.

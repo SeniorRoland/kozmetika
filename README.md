@@ -114,12 +114,21 @@ pusholás önmagában nem élesít. Beállítás lépésről lépésre, a domain
 1. **Új fejlesztés:** `git checkout develop && git pull`, majd új funkciónál
    `git checkout -b feature/<ág-neve>`, javításnál `git checkout -b bugfix/<ág-neve>`.
 2. **PR:** a fejlesztési ágból a **`develop`** ágba, helyi kipróbálás után (deploy preview nincs).
-3. **Verzió kiadása:** PR a `develop` ágból a `main` ágba, merge, majd verzió tag a mainen:
-   ```bash
-   git checkout main && git pull
-   git tag v1.1.0
-   git push origin v1.1.0
-   ```
+3. **Verzió kiadása:**
+   1. A verziószám a `develop` ágon kerül a `package.json`-be (külön commit):
+      ```bash
+      git checkout develop && git pull
+      npm version 1.2.1 --no-git-tag-version
+      git commit -am "Verzió: v1.2.1"
+      git push origin develop
+      ```
+   2. PR a `develop` ágból a `main` ágba, merge (merge committal), majd verzió tag a mainen,
+      ugyanazzal a számmal, mint a `package.json`-ben:
+      ```bash
+      git checkout main && git pull
+      git tag v1.2.1
+      git push origin v1.2.1
+      ```
    A tag hatására a `release` ág a tagelt commitra áll, és a Netlify élesít (lásd
    [docs/TELEPITES-NETLIFY.md](docs/TELEPITES-NETLIFY.md), 7. lépés).
 
